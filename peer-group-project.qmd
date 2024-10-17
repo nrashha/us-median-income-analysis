@@ -1,0 +1,94 @@
+---
+title: "STAT 231 Shiny Econ Bros"
+# subtitle: ""
+author: "Deshan de Mel"
+date: today
+date-format: MMMM D
+# Document formatting
+format: 
+  pdf:
+    pdf-engine: pdflatex
+    documentclass: article
+    block-headings: false # required to use titlesec package
+    include-in-header:
+      - text: | 
+          \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}\cfoot{\thepage}
+          \lhead{\footnotesize STAT 231 \copyright Brittney E. Bailey}
+          % Formats for headings
+          \usepackage[compact]{titlesec}
+          \titleformat{\section}[hang]
+            {\large\bfseries
+              \ifnum \value{section} > 0  \newpage \fi \vspace{1em}}
+            {Part \thesection}{5mm}{}[]
+          \titleformat{\subsection}[hang]
+            {\vspace{1em}}
+            {\bfseries\thesubsection}{5mm}{}[]
+          % Additional text formatting
+          \AtBeginDocument{\raggedright}
+    classoption: fleqn
+    geometry: 
+      - vmargin = 0.75in
+      - hmargin = 1in
+  html:
+    html-math-method: mathjax
+number-sections: true
+number-depth: 2
+# Font options
+fontfamily: cmbright
+fontsize: 10pt
+linestretch: 1
+colorlinks: true
+# Code options
+code-line-numbers: true
+code-block-bg: "#f8f8f8"
+code-block-border-left: true
+highlight-style: atom-one
+# Figure options
+fig-height: 4.2
+fig-width: 6.3
+---
+
+
+
+```{r}
+#| label: setup
+#| include: false
+#| warning: false
+
+# Improve digit and kable NA display 
+options(scipen = 1, knitr.kable.NA = "")
+
+# Load packages
+library(tidyverse)
+library(readxl)
+library(robotstxt)
+library(janitor)
+# library(rvest)
+# library(purrr)
+
+```
+
+
+```{r}
+
+hinc_sheet_names <- c("hinc2018", "hinc2017", "hinc2016", "hinc2015", "hinc2014", "hinc2013", "hinc2012")
+
+
+data_hinc <- list()
+
+# Loops through household income (hinc) tabs in .xlsx file in data folder to grab # of Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
+for (i in hinc_sheet_names) {
+  temp_hinc <- read_excel("data/hincnew.xlsx", 
+                          sheet = i, 
+                          range = "B9:AQ11")|>
+    drop_na() |>
+    mutate(hinc_year = i) |>
+    relocate(hinc_year, .before = Total)
+  data_hinc <- append(data_hinc, list(temp_hinc))
+}
+  # assign(i, temp_hinc)
+  # str_glue()
+
+bind_rows(data_hinc)
+
+```
