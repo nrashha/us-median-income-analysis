@@ -63,8 +63,8 @@ library(tidyverse)
 library(readxl)
 library(robotstxt)
 library(janitor)
-# library(rvest)
-# library(purrr)
+library(rvest)
+library(purrr)
 
 ```
 
@@ -73,7 +73,7 @@ library(janitor)
 
 hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020", "hinc2019", "hinc2018", "hinc2017", "hinc2016", "hinc2015", "hinc2014", "hinc2013", "hinc2012")
 
-
+# Reads in initial household income (hinc) tab. Necessary to have like named columns to `bind_rows()` in the following for loop.
 dataframe_hinc <- tibble(read_excel("data/hinc.xlsx", 
                           sheet = "hinc2023", 
                           range = "B9:AQ11")|>
@@ -82,7 +82,7 @@ dataframe_hinc <- tibble(read_excel("data/hinc.xlsx",
     relocate(hinc_year, .before = Total) |>
     clean_names())
 
-# Loops through household income (hinc) tabs in .xlsx file in data folder to grab # of AlL Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
+# Loops through hinc tabs in .xlsx file in data folder to grab # of AlL Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
 for (i in hinc_sheet_names) {
   # All Household data was shifted to row 11 if not originally in row 11 of spreadsheet.
   temp_hinc <- read_excel("data/hinc.xlsx", 
@@ -96,3 +96,17 @@ for (i in hinc_sheet_names) {
 }
 
 ```
+
+
+```{r}
+
+robotstxt::paths_allowed("https://www.macrotrends.net/global-metrics/countries/USA/united-states/life-expectancy")
+
+life_expectancy_url <- "https://www.macrotrends.net/global-metrics/countries/USA/united-states/life-expectancy"
+
+life_expectancy_data <- life_expectancy_url |>
+  read_html()
+
+
+```
+
