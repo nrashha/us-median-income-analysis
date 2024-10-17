@@ -1,7 +1,7 @@
 ---
 title: "STAT 231 Shiny Econ Bros"
 # subtitle: ""
-author: "Deshan de Mel"
+author: "Deshan de Mel, "
 date: today
 date-format: MMMM D
 # Document formatting
@@ -78,7 +78,7 @@ data_hinc <- list()
 
 # Loops through household income (hinc) tabs in .xlsx file in data folder to grab # of Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
 for (i in hinc_sheet_names) {
-  temp_hinc <- read_excel("data/hincnew.xlsx", 
+  temp_hinc <- read_excel("data/hinc.xlsx", 
                           sheet = i, 
                           range = "B9:AQ11")|>
     drop_na() |>
