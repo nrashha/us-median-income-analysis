@@ -71,24 +71,28 @@ library(janitor)
 
 ```{r}
 
-hinc_sheet_names <- c("hinc2018", "hinc2017", "hinc2016", "hinc2015", "hinc2014", "hinc2013", "hinc2012")
+hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020", "hinc2019", "hinc2018", "hinc2017", "hinc2016", "hinc2015", "hinc2014", "hinc2013", "hinc2012")
 
 
-data_hinc <- list()
+dataframe_hinc <- tibble(read_excel("data/hinc.xlsx", 
+                          sheet = "hinc2023", 
+                          range = "B9:AQ11")|>
+    drop_na() |>
+    mutate(hinc_year = "hinc2023") |>
+    relocate(hinc_year, .before = Total) |>
+    clean_names())
 
-# Loops through household income (hinc) tabs in .xlsx file in data folder to grab # of Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
+# Loops through household income (hinc) tabs in .xlsx file in data folder to grab # of AlL Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
 for (i in hinc_sheet_names) {
+  # All Household data was shifted to row 11 if not originally in row 11 of spreadsheet.
   temp_hinc <- read_excel("data/hinc.xlsx", 
                           sheet = i, 
                           range = "B9:AQ11")|>
     drop_na() |>
     mutate(hinc_year = i) |>
-    relocate(hinc_year, .before = Total)
-  data_hinc <- append(data_hinc, list(temp_hinc))
+    relocate(hinc_year, .before = Total) |>
+    clean_names()
+  dataframe_hinc <- bind_rows(dataframe_hinc, temp_hinc)
 }
-  # assign(i, temp_hinc)
-  # str_glue()
-
-bind_rows(data_hinc)
 
 ```
