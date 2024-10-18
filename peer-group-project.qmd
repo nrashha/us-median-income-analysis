@@ -78,9 +78,11 @@ dataframe_hinc <- tibble(read_excel("data/hinc.xlsx",
                           sheet = "hinc2023", 
                           range = "B9:AQ11")|>
     drop_na() |>
-    mutate(hinc_year = "hinc2023") |>
+    mutate(hinc_year = str_extract("hinc2023", "\\d{4}") ) |>
     relocate(hinc_year, .before = Total) |>
     clean_names())
+
+
 
 # Loops through hinc tabs in .xlsx file in data folder to grab # of AlL Households (incomed by bracket) from row 11 of spreadsheet from https://www.census.gov/en.html HINC-01 data tabbed by year.
 for (i in hinc_sheet_names) {
@@ -89,23 +91,27 @@ for (i in hinc_sheet_names) {
                           sheet = i, 
                           range = "B9:AQ11")|>
     drop_na() |>
-    mutate(hinc_year = i) |>
+    mutate(hinc_year =  str_extract(i, "\\d{4}")  ) |>
     relocate(hinc_year, .before = Total) |>
     clean_names()
   dataframe_hinc <- bind_rows(dataframe_hinc, temp_hinc)
 }
 
+# convert to numeric data type
+dataframe_hinc$hinc_year <- as.numeric(dataframe_hinc$hinc_year) 
 ```
 
 
 ```{r}
+# joining the two tables based 
 
-robotstxt::paths_allowed("https://www.macrotrends.net/global-metrics/countries/USA/united-states/life-expectancy")
-
-life_expectancy_url <- "https://www.macrotrends.net/global-metrics/countries/USA/united-states/life-expectancy"
-
-life_expectancy_data <- life_expectancy_url |>
-  read_html()
+life_expect <- read_excel("data/hinc.xlsx", 
+                          sheet = "lifeexpect", 
+                          range = "A1:C13")
+  
+# Correct join operation
+joined <- dataframe_hinc |> 
+  left_join(life_expect, by = c("hinc_year" = "Year"))
 
 
 ```
