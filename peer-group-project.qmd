@@ -70,6 +70,10 @@ library(purrr)
 
 
 ```{r}
+#| label: Wrangled-HINC-Data
+#| include: false
+#| warning: false
+
 
 hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020", "hinc2019", "hinc2018", "hinc2017", "hinc2016", "hinc2015", "hinc2014", "hinc2013", "hinc2012")
 
@@ -103,16 +107,49 @@ dataframe_hinc$hinc_year <- as.numeric(dataframe_hinc$hinc_year)
 
 
 ```{r}
-# joining the two tables based 
+#| label: Joining-Tables
+#| include: false
+#| warning: false
 
+# joining the HINC data with Life Expectancy Data
 life_expect <- read_excel("data/hinc.xlsx", 
                           sheet = "lifeexpect", 
                           range = "A1:C13")
   
-# Correct join operation
-joined <- dataframe_hinc |> 
+# Performing left join on year 
+combined <- dataframe_hinc |> 
   left_join(life_expect, by = c("hinc_year" = "Year"))
 
+
+```
+
+
+
+```{r}
+#| label: Extract-MedianHINC
+#| include: false
+#| warning: false
+
+# Wrangling data for median household income from 2012-2023
+
+sheet_names <- c("hinc2023","hinc2022", "hinc2021", "hinc2020", "hinc2019", "hinc2018", "hinc2017", "hinc2016", "hinc2015", "hinc2014", "hinc2013", "hinc2012")
+
+median_hinc <- tibble() # creating tibble to store data
+
+# Iterating through all sheets to extract median household income data 
+for (i in sheet_names) {
+   # Read the data, clean it, and process it
+   temp_hinc <- read_excel("data/hinc.xlsx", 
+                          sheet = i, 
+                          range = "AR10:AR11") |>
+    clean_names() |>
+    rename(median_inc = value_dol) |> 
+    mutate(hinc_year = str_extract(i, "\\d{4}")) |>
+    relocate(hinc_year, .before = median_inc)
+
+   # Bind the new data to the existing median_hinc tibble
+   median_hinc <- bind_rows(median_hinc, temp_hinc)
+}
 
 ```
 
