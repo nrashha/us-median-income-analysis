@@ -74,59 +74,100 @@ library(purrr)
 #| include: true
 #| warning: false
 
-
+# Vector of Sheet names of the raw datasheet
 hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020",
                       "hinc2019", "hinc2018", "hinc2017",
                       "hinc2016", "hinc2015", "hinc2014", 
                       "hinc2013", "hinc2012")
 
-# eeads in initial household income (hinc) tab.
-# Necessary to have like named columns to `bind_rows()` in the following for loop.
-dataframe_hinc <- tibble(read_excel("data/hinc.xlsx",
+# Vector of Characteristic names of Educational Attainment of Householder
+characteristic <-  c(NA, "....Total, 25 years and over",
+"Less than 9th grade", "9th to 12th grade, no diploma", "High school graduate (includes equivalency)", "Some college, no degree", "Associate degree", "Bachelor's degree or more", "..Bachelor's degree", "..Master's degree", "..Professional degree", "..Doctorate degree")
+
+
+
+# Data sourced from https://www.census.gov/en.html HINC-01 data tabbed by year.
+
+# Reads in initial household income (hinc) tab.
+# Necessary to set labels as to have like named columns to `bind_rows()` in the following for loop.
+dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                           sheet = "hinc2023",
-                          range = "B9:AQ11"))|>
-    cross_join(read_excel("data/hinc.xlsx", 
+                          range = "A9:AQ11"))|>
+    cross_join(read_excel("raw-data/hinc.xlsx", 
                           sheet = "hinc2023", 
                           range = "AR10:AU11")) |>
     drop_na() |>
-    # extract year only
-    mutate(hinc_year =  str_extract("hinc2023", "\\d{4}")  ) |>
     clean_names() |>
-    rename(median_hinc = value_dol_1) |>
-    rename(mean_hinc = value_dol_3) |>
+    # Extract year only
+    mutate(hinc_year =  as.numeric(str_extract("hinc2023", "\\d{4}"))) |>
+    rename(median_income = value_dol_1) |>
+    rename(mean_income = value_dol_3) |>
+    rename(standard_median_error = standard_error_dol_2) |>
+    rename(standard_mean_error = standard_error_dol_4) |>
     relocate(hinc_year, .before = total) |>
-    relocate(mean_hinc, .after = total) |>
-    relocate(median_hinc, .after = total)
+    relocate(mean_income, .after = total) |>
+    relocate(median_income, .after = total) |>
+    relocate(standard_median_error, .after = mean_income) |>
+    relocate(standard_mean_error, .after = standard_median_error) |>
+    bind_rows(
+        bind_cols(tibble(characteristic),
+                  read_excel("raw-data/hinc.xlsx",
+                             sheet = "hinc2023",
+                             range = "B96:AQ108")) |>
+          full_join(bind_cols(tibble(characteristic),
+                              read_excel("raw-data/hinc.xlsx",
+                                         sheet = "hinc2023", 
+                                         range = "AR96:AU108"))) |>
+          drop_na() |>
+          clean_names() |>
+          rename(standard_median_error = x3) |>
+          rename(standard_mean_error = x5) |>
+          mutate(median_income = as.numeric(median_income),
+                 mean_income = as.numeric(mean_income),
+                 standard_median_error = as.numeric(standard_median_error),
+                 standard_mean_error = as.numeric(standard_mean_error),
+                 hinc_year = 2023))
 
 
-# Loops through hinc tabs in .xlsx file in data folder to grab relevant data: (incomed by bracket) from row 11 of spreadsheet, 
+# Hinc data was shifted such that All Races labels were in rows 9-10, All household data in row 11, and subsequent data shifted equivalently as to align datasheets for ease of looping.
 
-# Data sourced from https://www.census.gov/en.html HINC-01 data tabbed by year.
+# Loops through hinc tabs in .xlsx file in raw-data folder to grab relevant data. Income bracketed by $5,000 buckets (labels in rows 9-10, data in row 11); Educational Attainment of Householder bucketed by $5,000 buckets (labels in rows 96-97, data in rows 98-108); Median Income (Value in column AR, Standard Error in column AS); Mean Income (Value in column AT, Standard Error in column AU). 
 for (i in hinc_sheet_names) {
-  # All Household data was shifted to row 11 if not originally in row 11 of spreadsheet.
-  temp_hinc <- read_excel("data/hinc.xlsx",
+  temp_hinc <- read_excel("raw-data/hinc.xlsx",
                           sheet = i,
-                          range = "B9:AQ11")|>
-    cross_join(read_excel("data/hinc.xlsx", 
+                          range = "A9:AQ11")|>
+    cross_join(read_excel("raw-data/hinc.xlsx", 
                           sheet = i,
                           range = "AR10:AU11")) |>
     drop_na() |>
-    # extract year only
-    mutate(hinc_year =  str_extract(i, "\\d{4}")  ) |>
     clean_names() |>
-    rename(median_hinc = value_dol_1) |>
-    rename(mean_hinc = value_dol_3) |>
-    relocate(hinc_year, .before = total) |>
-    relocate(mean_hinc, .after = total) |>
-    relocate(median_hinc, .after = total)
+    # Extract year only
+    mutate(hinc_year =  as.numeric(str_extract(i, "\\d{4}"))) |>
+    rename(median_income = value_dol_1) |>
+    rename(mean_income = value_dol_3) |>
+    rename(standard_median_error = standard_error_dol_2) |>
+    rename(standard_mean_error = standard_error_dol_4) |>
+    bind_rows(
+      bind_cols(tibble(characteristic),
+                read_excel("raw-data/hinc.xlsx",
+                           sheet = i,
+                           range = "B96:AQ108")) |>
+        full_join(bind_cols(tibble(characteristic),
+                            read_excel("raw-data/hinc.xlsx",
+                                       sheet = i, 
+                                       range = "AR96:AU108"))) |>
+        drop_na() |>
+        clean_names() |>
+        rename(standard_median_error = x3) |>
+        rename(standard_mean_error = x5) |>
+        mutate(median_income = as.numeric(median_income),
+               mean_income = as.numeric(mean_income),
+               standard_median_error = as.numeric(standard_median_error),
+               standard_mean_error = as.numeric(standard_mean_error),
+               hinc_year = as.numeric(str_extract(i, "\\d{4}"))))
 
    dataframe_hinc <- bind_rows(dataframe_hinc, temp_hinc)
 }
-
-dataframe_hinc |>
-  select(hinc_year, median_hinc)
-
-
 ```
 
 
@@ -136,7 +177,7 @@ dataframe_hinc |>
 #| warning: false
 
 # Joining the HINC data with Life Expectancy Data
-life_expect <- read_excel("data/hinc.xlsx", 
+life_expect <- read_excel("raw-data/hinc.xlsx", 
                           sheet = "lifeexpect", 
                           range = "A1:C13")
   
@@ -166,7 +207,7 @@ median_hinc <- tibble() # creating tibble to store data
 # Iterating through all sheets to extract median household income data 
 for (i in sheet_names) {
    # Read the data, clean it, and process it
-   temp_hinc <- read_excel("data/hinc.xlsx", 
+   temp_hinc <- read_excel("raw-data/hinc.xlsx", 
                           sheet = i, 
                           range = "AR10:AR11") |>
     clean_names() |>
