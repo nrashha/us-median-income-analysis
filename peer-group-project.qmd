@@ -136,6 +136,10 @@ for (i in hinc_sheet_names) {
   temp_hinc <- read_excel("raw-data/hinc.xlsx",
                           sheet = i,
                           range = "A9:AQ11")|>
+  # All Household data was shifted to row 11 if not originally in row 11 of spreadsheet.
+  temp_hinc <- read_excel("raw-data/hinc.xlsx",
+                          sheet = i,
+                          range = "B9:AQ11")|>
     cross_join(read_excel("raw-data/hinc.xlsx", 
                           sheet = i,
                           range = "AR10:AU11")) |>
