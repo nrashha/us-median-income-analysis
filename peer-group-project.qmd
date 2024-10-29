@@ -182,9 +182,13 @@ life_expect <- read_excel("raw-data/hinc.xlsx",
                           range = "A1:C13")
   
 # Performing left join on year 
-combined <- dataframe_hinc |> 
-  left_join(life_expect, by = c("hinc_year" = "Year"))
-
+dataframe_hinc_life_expect <- dataframe_hinc |> 
+  filter(characteristic == "All households" | 
+           characteristic == "All Households") |>
+  left_join(life_expect, by = c("hinc_year" = "Year")) |>
+  clean_names() |>
+  relocate(growth_rate, .after = hinc_year) |>
+  relocate(life_expectancy, .after = hinc_year)
 
 ```
 
