@@ -171,10 +171,7 @@ for (i in hinc_sheet_names) {
 ```
 ```{r}
 path <- "~/Desktop/STAT_231/shiny01-econ-bros/shiny-app/data"
-
-
 save(dataframe_hinc, file = file.path(path, "income.RData"))
-
 ```
 
 
