@@ -77,7 +77,7 @@ ui <- navbarPage(
   
   # Tab 2: Education
   tabPanel(
-      title = "XXXXX",
+      title = "Education",
       
       tabPanel(
         title = "Education Level over Time",
