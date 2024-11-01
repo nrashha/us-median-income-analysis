@@ -82,14 +82,22 @@ hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020",
 
 # Vector of Characteristic names of Educational Attainment of Householder
 characteristic <-  c(NA, "....Total, 25 years and over",
-"Less than 9th grade", "9th to 12th grade, no diploma", "High school graduate (includes equivalency)", "Some college, no degree", "Associate degree", "Bachelor's degree or more", "..Bachelor's degree", "..Master's degree", "..Professional degree", "..Doctorate degree")
-
+                     "Less than 9th grade", 
+                     "9th to 12th grade, no diploma",
+                     "High school graduate (includes equivalency)",
+                     "Some college, no degree", 
+                     "Associate degree", 
+                     "Bachelor's degree or more", 
+                     "..Bachelor's degree", 
+                     "..Master's degree", 
+                     "..Professional degree", 
+                     "..Doctorate degree")
 
 
 # Data sourced from https://www.census.gov/en.html HINC-01 data tabbed by year.
 
-# Reads in initial household income (hinc) tab.
-# Necessary to set labels as to have like named columns to `bind_rows()` in the following for loop.
+#' Reads in initial household income (hinc) tab. Necessary to set labels as to have
+#' like named columns to `bind_rows()` in the following for loop.
 dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                           sheet = "hinc2023",
                           range = "A9:AQ11"))|>
@@ -129,9 +137,16 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                  hinc_year = 2023))
 
 
-# Hinc data was shifted such that All Races labels were in rows 9-10, All household data in row 11, and subsequent data shifted equivalently as to align datasheets for ease of looping.
+#' Hinc data was shifted such that All Races labels were in rows 9-10, All household
+#' data in row 11, and subsequent data shifted equivalently as to align datasheets 
+#' for ease of looping.
 
-# Loops through hinc tabs in .xlsx file in raw-data folder to grab relevant data. Income bracketed by $5,000 buckets (labels in rows 9-10, data in row 11); Educational Attainment of Householder bucketed by $5,000 buckets (labels in rows 96-97, data in rows 98-108); Median Income (Value in column AR, Standard Error in column AS); Mean Income (Value in column AT, Standard Error in column AU). 
+#' Loops through hinc tabs in .xlsx file in raw-data folder to grab relevant data. 
+#' Income bracketed by $5,000 buckets (labels in rows 9-10, data in row 11);
+#' Educational Attainment of Householder bucketed by $5,000 buckets (labels in rows 
+#' 96-97, data in rows 98-108); Median Income (Value in column AR, Standard Error in
+#'  column AS); Mean Income (Value in column AT, Standard Error in column AU).  
+
 for (i in hinc_sheet_names) {
   temp_hinc <- read_excel("raw-data/hinc.xlsx",
                           sheet = i,
