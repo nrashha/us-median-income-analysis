@@ -2,6 +2,11 @@
 
 library(shiny)
 
+
+# =============================================================================
+# Loading Data
+# =============================================================================
+
 #' Load `characteristic`, `year`, `total`, `median_income`, `mean_income`, 
 #' `standard_median_error`, `standard_mean_error`, and $5,000 buckets ranging
 #' from `under_5_000` to `x200_000_and_over` tibble objects and the tibble 
@@ -9,6 +14,13 @@ library(shiny)
 #' hundred thousands and tens of thousands place not being specified if not 
 #' relevant to that bucket.
 load("data/income.RData")
+
+# Load WIDE version of median and mean household income data
+load("data/summary_stats.RData")
+
+# Load LONG version of median and mean household income data
+load("data/summary2.RData")
+
 
 education_choices <- unique(dataframe_hinc$characteristic)
 
