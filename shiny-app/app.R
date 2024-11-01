@@ -22,31 +22,79 @@ load("data/summary_stats.RData")
 load("data/summary2.RData")
 
 
+
+# =============================================================================
+# Creating global variables for button options
+# =============================================================================
+
 education_choices <- unique(dataframe_hinc$characteristic)
 
+
+# Used for Median vs. Mean tab
+income_type_values <- c(
+  "Median Household Income" = "median",
+  "Mean Household Income" = "mean",
+  "Show Both" = "both"
+)
 
 # =============================================================================
 # User interface
 # =============================================================================
 
-ui <- 
-  navbarPage(
-    title = "XXXXX",
+ui <- navbarPage(
+  title = "Income Study",
+  
+  # Tab 1: Median vs. Mean Household Income 
+  tabPanel(
+    title = "Household Income Comparison (2012-2023)",
     
-    tabPanel(
-      title = "Education Level over Time",
-      # Sidebar panel with drop-down menu of education levels
-      sidebarLayout(
-        sidebarPanel(
-          selectInput(inputId = "education",
-                      label = h2("Education Level of Householder Count over 
-                                 Time"),
-                      choices = education_choices)
+    # Layout to choose income type 
+    sidebarLayout(
+      sidebarPanel(
+        radioButtons(
+          inputId = "display_option",
+          label = "Select Display Option:",
+          choices = income_type_values,
+          selected = "both"
         ),
-        mainPanel(plotOutput(outputId = "education_level_lineplot"))
+        width = 3
+      ),
+      
+      # plot and table for mean vs. median
+      mainPanel(
+        plotOutput(
+          outputId = "income_plot",
+          brush = brushOpts(
+            id = "plot_brush",
+            resetOnNew = TRUE
+          )
+        ),
+        tableOutput(outputId = "selected_points"),
+        width = 9
       )
-    )
   )
+  ),
+  
+  # Tab 2: Education
+  tabPanel(
+      title = "XXXXX",
+      
+      tabPanel(
+        title = "Education Level over Time",
+        # Sidebar panel with drop-down menu of education levels
+        sidebarLayout(
+          sidebarPanel(
+            selectInput(inputId = "education",
+                        label = h2("Education Level of Householder Count over 
+                                   Time"),
+                        choices = education_choices)
+          ),
+          mainPanel(plotOutput(outputId = "education_level_lineplot"))
+        )
+      )
+  )
+
+)
 
 
 # =============================================================================
@@ -54,6 +102,98 @@ ui <-
 # =============================================================================
 server <- function(input, output){
   
+  
+  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME
+  # reactive filtering based on button input
+  filtered_data <- reactive({
+    # Filter for only both mean and median income types
+    data <- summary2 |> 
+      filter(income_type %in% c("mean_inc", "median_inc"))
+    
+    # Further filter based on user input
+    if (input$display_option == "mean") {
+      data |> filter(income_type == "mean_inc")
+    } else if (input$display_option == "median") {
+      data |> filter(income_type == "median_inc")
+    } else {
+      data  # Return both if option both is selected
+    }
+  })
+  
+  # plot for median and mean household incomes
+  output$income_plot <- renderPlot({
+    ggplot(filtered_data(), aes(x = year, y = value,
+                                color = income_type, 
+                                group = income_type)) +
+      geom_line(size = 1.2) +
+      geom_point(size = 3) +
+      scale_color_manual(
+        values = c("mean_inc" = "#FF6B6B", "median_inc" = "#4ECDC4"),
+        labels = c("mean_inc" = "Mean Income", "median_inc" = "Median Income")
+      ) +
+      labs(
+        x = "Year",
+        y = "Income (Dollars)",
+        color = "Income Type",
+        title = case_when(
+          input$display_option == "both" ~ "Mean vs. Median Household Income in the US",
+          input$display_option == "mean" ~ "Mean Household Income in the US",
+          input$display_option == "median" ~ "Median Household Income in the US"
+        )
+      ) +
+      theme(
+        plot.title = element_text(hjust = 0.5, size = 25, face = "bold"),
+        axis.title.x = element_text(size = 20, face = "bold"),
+        axis.title.y = element_text(size = 20, face = "bold"),
+        axis.text = element_text(size = 12),
+        legend.title = element_text(size = 14, face = "bold"),
+        legend.text = element_text(size = 12),
+        legend.position = if (input$display_option == "both") "bottom" else "none",
+        panel.background = element_rect(fill = "white"),
+        panel.grid.major = element_line(color = "grey80", linetype = "dotted"),
+        panel.grid.minor = element_blank(),
+        plot.margin = margin(15, 15, 15, 15)
+      ) +
+      scale_y_continuous(labels = scales::dollar_format())
+  })
+  
+  output$selected_points <- renderTable({
+    # Get the years from the brushed area using the filtered_data
+    brushed_years <- brushedPoints(filtered_data(), 
+                                   input$plot_brush,
+                                   xvar = "year",
+                                   yvar = "value")$year
+    
+    if (length(brushed_years) > 0) {
+      summary_stats |>
+        filter(year %in% brushed_years) |>
+        select(
+          year,
+          median_inc,
+          change_median_income,
+          mean_inc,
+          change_mean_income
+        ) |>
+        rename(
+          "Year" = year,
+          "Median Income ($)" = median_inc,
+          "Change in Median ($)" = change_median_income,
+          "Mean Income ($)" = mean_inc,
+          "Change in Mean ($)" = change_mean_income
+        )
+    } else {
+      NULL  # Return NULL if no points are selected using brush
+    }
+  }) 
+  
+
+  
+  
+  
+  
+  
+  
+  # TAB 2: EDUCATION
   output$education_level_lineplot <-
     renderPlot({
       y_label <-

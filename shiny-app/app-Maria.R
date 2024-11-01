@@ -22,7 +22,7 @@ income_type_values <- c(
 # User interface
 # =============================================================================
 ui <- fluidPage(
-  titlePanel("Household Income Comparison (2012-2023)"),
+  title = "Household Income Comparison (2012-2023)",
   
   # Layout to choose income type 
   sidebarLayout(
