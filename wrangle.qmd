@@ -169,6 +169,10 @@ for (i in hinc_sheet_names) {
    dataframe_hinc <- bind_rows(dataframe_hinc, temp_hinc)
 }
 ```
+```{r}
+path <- "~/Desktop/STAT_231/shiny01-econ-bros/shiny-app/data"
+save(dataframe_hinc, file = file.path(path, "income.RData"))
+```
 
 
 ```{r}
