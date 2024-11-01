@@ -263,7 +263,12 @@ for (i in sheet_names) {
 }
 
 # combining both tables together 
-summary_stats <- left_join(median_hinc, mean_hinc)
+summary_stats <- left_join(median_hinc, mean_hinc) |>
+  arrange(year) |>
+   mutate(
+    change_median_income = median_inc - lag(median_inc),
+    change_mean_income = mean_inc - lag( mean_inc )
+  )
 
 ```
 
