@@ -270,5 +270,12 @@ summary_stats <- left_join(median_hinc, mean_hinc) |>
     change_mean_income = mean_inc - lag( mean_inc )
   )
 
+summary2 <- summary_stats |>
+  pivot_longer(
+    cols = c(median_inc, mean_inc, change_median_income, change_mean_income  ),
+    names_to = "income_type",  # New column for income type
+    values_to = "value"        # New column for income values
+  )
+
 ```
 
