@@ -107,12 +107,12 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
     drop_na() |>
     clean_names() |>
     # Extract year only
-    mutate(hinc_year =  as.numeric(str_extract("hinc2023", "\\d{4}"))) |>
+    mutate(year =  as.numeric(str_extract("hinc2023", "\\d{4}"))) |>
     rename(median_income = value_dol_1) |>
     rename(mean_income = value_dol_3) |>
     rename(standard_median_error = standard_error_dol_2) |>
     rename(standard_mean_error = standard_error_dol_4) |>
-    relocate(hinc_year, .before = total) |>
+    relocate(year, .before = total) |>
     relocate(mean_income, .after = total) |>
     relocate(median_income, .after = total) |>
     relocate(standard_median_error, .after = mean_income) |>
@@ -134,7 +134,7 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                  mean_income = as.numeric(mean_income),
                  standard_median_error = as.numeric(standard_median_error),
                  standard_mean_error = as.numeric(standard_mean_error),
-                 hinc_year = 2023))
+                 year = 2023))
 
 
 #' Hinc data was shifted such that All Races labels were in rows 9-10, All household
@@ -157,7 +157,7 @@ for (i in hinc_sheet_names) {
     drop_na() |>
     clean_names() |>
     # Extract year only
-    mutate(hinc_year =  as.numeric(str_extract(i, "\\d{4}"))) |>
+    mutate(year =  as.numeric(str_extract(i, "\\d{4}"))) |>
     rename(median_income = value_dol_1) |>
     rename(mean_income = value_dol_3) |>
     rename(standard_median_error = standard_error_dol_2) |>
@@ -179,10 +179,11 @@ for (i in hinc_sheet_names) {
                mean_income = as.numeric(mean_income),
                standard_median_error = as.numeric(standard_median_error),
                standard_mean_error = as.numeric(standard_mean_error),
-               hinc_year = as.numeric(str_extract(i, "\\d{4}"))))
+               year = as.numeric(str_extract(i, "\\d{4}"))))
 
    dataframe_hinc <- bind_rows(dataframe_hinc, temp_hinc)
 }
+
 ```
 
 
@@ -200,10 +201,10 @@ life_expect <- read_excel("raw-data/hinc.xlsx",
 dataframe_hinc_life_expect <- dataframe_hinc |> 
   filter(characteristic == "All households" | 
            characteristic == "All Households") |>
-  left_join(life_expect, by = c("hinc_year" = "Year")) |>
+  left_join(life_expect, by = c("year" = "Year")) |>
   clean_names() |>
-  relocate(growth_rate, .after = hinc_year) |>
-  relocate(life_expectancy, .after = hinc_year)
+  relocate(growth_rate, .after = year) |>
+  relocate(life_expectancy, .after = year)
 
 ```
 
@@ -231,8 +232,8 @@ for (i in sheet_names) {
                           range = "AR10:AR11") |>
     clean_names() |>
     rename(median_inc = value_dol) |> 
-    mutate(hinc_year = str_extract(i, "\\d{4}")) |>
-    relocate(hinc_year, .before = median_inc)
+    mutate(year = str_extract(i, "\\d{4}")) |>
+    relocate(year, .before = median_inc)
 
    # Bind the new data to the existing median_hinc tibble
    median_hinc <- bind_rows(median_hinc, temp_hinc)
