@@ -40,61 +40,72 @@ income_type_values <- c(
 # User interface
 # =============================================================================
 
-ui <- navbarPage(
-  title = "Income Study",
+ui <- fluidPage(
+  # Overarching title for the app
+  titlePanel("Changes in Income based on Education Level in the US"),
   
-  # Tab 1: Median vs. Mean Household Income 
-  tabPanel(
-    title = "Household Income Comparison (2012-2023)",
+  # Database citation
+  p(tags$div(
+    HTML(paste("Data is sourced by ",
+               tags$a(href = "https://www.census.gov/programs-surveys/cps.html", "U.S. Census Bureau"),
+               sep = ""))
+  )),
+  
+  navbarPage(
+    "Select a Tab:",
     
-    # Layout to choose income type 
-    sidebarLayout(
-      sidebarPanel(
-        radioButtons(
-          inputId = "display_option",
-          label = "Select Display Option:",
-          choices = income_type_values,
-          selected = "both"
-        ),
-        width = 3
-      ),
+    # Tab 1: Median vs. Mean Household Income
+    tabPanel(
+      title = "Household Income Comparison (2012-2023)",
       
-      # plot and table for mean vs. median
-      mainPanel(
-        plotOutput(
-          outputId = "income_plot",
-          brush = brushOpts(
-            id = "plot_brush",
-            resetOnNew = TRUE
-          )
-        ),
-        tableOutput(outputId = "selected_points"),
-        width = 9
-      )
-  )
-  ),
-  
-  # Tab 2: Education
-  tabPanel(
-      title = "Education",
-      
-      tabPanel(
-        title = "Education Level over Time",
-        # Sidebar panel with drop-down menu of education levels
-        sidebarLayout(
-          sidebarPanel(
-            selectInput(inputId = "education",
-                        label = h2("Education Level of Householder Count over 
-                                   Time"),
-                        choices = education_choices)
+      # Layout to choose income type
+      sidebarLayout(
+        sidebarPanel(
+          radioButtons(
+            inputId = "display_option",
+            label = "Select Display Option:",
+            choices = income_type_values,
+            selected = "both"
           ),
-          mainPanel(plotOutput(outputId = "education_level_lineplot"))
+          width = 3
+        ),
+        
+        # Plot and table for mean vs. median
+        mainPanel(
+          plotOutput(
+            outputId = "income_plot",
+            brush = brushOpts(
+              id = "plot_brush",
+              resetOnNew = TRUE
+            )
+          ),
+          tableOutput(outputId = "selected_points"),
+          width = 9
         )
       )
+    ),
+    
+    # Tab 2: Education
+    tabPanel(
+      title = "Education Level over Time",
+      
+      # Sidebar panel with drop-down menu of education levels
+      sidebarLayout(
+        sidebarPanel(
+          selectInput(
+            inputId = "education",
+            label = "Education Level of Householder Count over Time",
+            choices = education_choices
+          )
+        ),
+        
+        mainPanel(
+          plotOutput(outputId = "education_level_lineplot")
+        )
+      )
+    )
   )
-
 )
-
 
 # =============================================================================
 # Server
