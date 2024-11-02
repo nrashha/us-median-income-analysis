@@ -122,7 +122,7 @@ server <- function(input, output){
     data <- summary2 |> 
       filter(income_type %in% c("mean_inc", "median_inc"))
     
-    # Further filter based on user input
+    # Further filter based on user input (mean vs. median vs. both)
     if (input$display_option == "mean") {
       data |> filter(income_type == "mean_inc")
     } else if (input$display_option == "median") {
@@ -134,6 +134,7 @@ server <- function(input, output){
   
   # plot for median and mean household incomes
   output$income_plot <- renderPlot({
+    # Line graph for median and mean household income 
     ggplot(filtered_data(), aes(x = year, y = value,
                                 color = income_type, 
                                 group = income_type)) +
@@ -145,14 +146,16 @@ server <- function(input, output){
       ) +
       labs(
         x = "Year",
-        y = "Income (Dollars)",
+        y = "Income",
         color = "Income Type",
+        # change plot title based on user's selection
         title = case_when(
           input$display_option == "both" ~ "Mean vs. Median Household Income in the US",
           input$display_option == "mean" ~ "Mean Household Income in the US",
           input$display_option == "median" ~ "Median Household Income in the US"
         )
       ) +
+      # styling plot
       theme(
         plot.title = element_text(hjust = 0.5, size = 25, face = "bold"),
         axis.title.x = element_text(size = 20, face = "bold"),
@@ -166,6 +169,7 @@ server <- function(input, output){
         panel.grid.minor = element_blank(),
         plot.margin = margin(15, 15, 15, 15)
       ) +
+      # change y-axis scale to represent dollars 
       scale_y_continuous(labels = scales::dollar_format())
   })
   
@@ -186,6 +190,7 @@ server <- function(input, output){
           mean_inc,
           change_mean_income
         ) |>
+        # rename column names
         rename(
           "Year" = year,
           "Median Income ($)" = median_inc,
@@ -197,12 +202,7 @@ server <- function(input, output){
       NULL  # Return NULL if no points are selected using brush
     }
   }) 
-  
 
-  
-  
-  
-  
   
   
   # TAB 2: EDUCATION
