@@ -33,6 +33,8 @@ ui <- fluidPage(
         choices = income_type_values,
         selected = "both"
       ),
+      helpText("Tip: Use the brush tool to select and highlight specific points on the plot. 
+               The table below will display data for the selected range."),
       width = 3
     ),
     
