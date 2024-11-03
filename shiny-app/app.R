@@ -1,5 +1,6 @@
 library(shiny)
 library(tidyverse)
+library(DT)
 
 
 # =============================================================================
@@ -54,7 +55,7 @@ ui <- fluidPage(
   navbarPage(
     "Select a Tab:",
     
-    # Tab 1: Median vs. Mean Household Income
+    # Tab 1: Median vs. Mean Household Income (MARIA)
     tabPanel(
       title = "Household Income Comparison (2012-2023)",
       
@@ -87,7 +88,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 2: Education
+    # Tab 2: Education (DESHAN)
     tabPanel(
       title = "Education Level over Time",
       
@@ -115,7 +116,7 @@ ui <- fluidPage(
 server <- function(input, output){
   
   
-  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME
+  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
   # reactive filtering based on button input
   filtered_data <- reactive({
     # Filter for only both mean and median income types
@@ -138,7 +139,7 @@ server <- function(input, output){
     ggplot(filtered_data(), aes(x = year, y = value,
                                 color = income_type, 
                                 group = income_type)) +
-      geom_line(size = 1.2) +
+      geom_line(linewidth = 1.2) +
       geom_point(size = 3) +
       scale_color_manual(
         values = c("mean_inc" = "#FF6B6B", "median_inc" = "#4ECDC4"),
@@ -163,14 +164,15 @@ server <- function(input, output){
         axis.text = element_text(size = 12),
         legend.title = element_text(size = 14, face = "bold"),
         legend.text = element_text(size = 12),
-        legend.position = if (input$display_option == "both") "bottom" else "none",
+        legend.position = if (input$display_option == "both") "bottom" 
+                          else "none",
         panel.grid.major = element_line(color = "grey80", linetype = "dotted")
       ) +
       # Change y-axis scale to represent dollars 
       scale_y_continuous(labels = scales::dollar_format())
   })
   
-  # Display detailed summary information using datatable() 
+  # Display detailed summary information using dataTable() 
   output$selected_points <-
     renderDataTable({
       # Get the years from the brushed area using the filtered_data
@@ -179,17 +181,10 @@ server <- function(input, output){
                       input$plot_brush,
                       xvar = "year",
                       yvar = "value")$year
-      
+  
       if (length(brushed_years) > 0) {
-        summary_stats |>
+          summary_stats |>
           filter(year %in% brushed_years) |>
-          select(
-            year,
-            median_inc,
-            change_median_income,
-            mean_inc,
-            change_mean_income
-          ) |>
           datatable(
             colnames = c("Year",
                          "Median Income ($)",
@@ -206,7 +201,7 @@ server <- function(input, output){
 
   
   
-  # TAB 2: EDUCATION
+  # TAB 2: EDUCATION (DESHAN)
   output$education_level_lineplot <-
     renderPlot({
       y_label <-
