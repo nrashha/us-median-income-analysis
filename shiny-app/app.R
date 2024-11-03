@@ -172,10 +172,10 @@ server <- function(input, output){
       scale_y_continuous(labels = scales::dollar_format())
   })
   
-  # Display detailed summary information using dataTable() 
+  # Display detailed summary table information using dataTable() 
   output$selected_points <-
     renderDataTable({
-      # Get the years from the brushed area using the filtered_data
+      # Get the years using brushedPoints() and the filtered_data
       brushed_years <-
         brushedPoints(filtered_data(),
                       input$plot_brush,
