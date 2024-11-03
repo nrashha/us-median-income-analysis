@@ -29,6 +29,18 @@ load("data/summary2.RData")
 
 education_choices <- unique(dataframe_hinc$characteristic)
 
+degree_choices <- dataframe_hinc |>
+  filter(!characteristic %in% c("All Households", "All households", "....Total, 25 years and over", 
+                                "Bachelor's degree or more")) |>
+  pull(characteristic) |>
+  unique()
+
+# For Median vs. Degree Tab
+
+year_choices <- dataframe_hinc |>
+  pull(year) |>
+  unique() |>
+  sort()
 
 # Used for Median vs. Mean tab
 income_type_values <- c(
@@ -106,9 +118,35 @@ ui <- fluidPage(
           plotOutput(outputId = "education_level_lineplot")
         )
       )
+    ),
+    
+    # Tab 3: Median Income by Educational Degree (Rashha)
+    tabPanel(
+      title = "Median Income of Householder by Educational Degree",
+      sidebarLayout(
+        sidebarPanel(
+          selectInput(inputId = "selected_degree",
+                      label = "Select Educational Degree(s):",
+                      choices = degree_choices,
+                      multiple = TRUE,
+                      selectize = TRUE,
+                      selected = degree_choices),
+          
+          selectInput(inputId = "selected_year",
+                      label = "Select Year:",
+                      choices = year_choices,
+                      selected = 2023)
+        ),
+        
+        mainPanel(
+          plotOutput("degree_income_plot"),
+          dataTableOutput("degree_income_table")
+        )
+      )
     )
   )
 )
+  
 
 # =============================================================================
 # Server
@@ -216,6 +254,36 @@ server <- function(input, output){
         theme_classic() +
         theme(text = element_text(size = 20))
     })
+  # TAB 3: Median Income by Degree (YOUR APP) - Change 2
+  degree_data <- reactive({
+    dataframe_hinc |>
+      filter(year == input$selected_year,
+             characteristic %in% input$selected_degree)
+  })
+  
+  # Plot for Median Income by Degree - Change 3
+  output$degree_income_plot <- renderPlot({
+    ggplot(degree_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
+      geom_bar(stat = "identity") +
+      labs(
+        title = paste("Median Income by Educational Degree in", input$selected_year),
+        x = "Educational Degree",
+        y = "Median Income"
+      ) +
+      theme_minimal() +
+      theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  })
+  
+  # Data table for Median Income by Degree - Change 4
+  output$degree_income_table <- renderDataTable({
+    dataframe_hinc |>
+      filter(characteristic %in% input$selected_degree) |>
+      arrange(year, desc(median_income)) |>
+      select(Year = year, Degree = characteristic, `Median Income, in Dollars` = median_income)
+  }, options = list(
+    pageLength = 9,
+    lengthMenu = c(9, 18, 50, 100, "All")
+  ))
 }
 
 # =============================================================================
