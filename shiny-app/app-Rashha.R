@@ -1,4 +1,4 @@
-# This is a Shiny web application. 
+# This is a Shiny web application.
 # Household Income vs. Educational Attainment of Householder, by Year (2012-2023)
 
 library(shiny)
@@ -10,26 +10,45 @@ library(DT)
 # Import data
 load("data/income.RData")
 
+# Define degree choices and available years
+degree_choices <- dataframe_hinc |>
+  filter(!characteristic %in% c("All Households", "All households", "....Total, 25 years and over", 
+                                "Bachelor's degree or more")) |>
+  pull(characteristic) |>
+  unique()
 
-filtered_data <- dataframe_hinc %>%
-  filter(characteristic %in% c("High School", "Associate Degree", "Bachelor's Degree", 
-                               "Master's Degree", "Doctorate", "Professional Degree"),
-         hinc_year >= 2012, hinc_year <= 2023)
+year_choices <- dataframe_hinc |>
+  pull(year) |>
+  unique() |>
+  sort()
 
 # Create the UI
 ui <- fluidPage(
-  titlePanel("Median Income vs Educational Degree"),
+  titlePanel("Median Household Income vs Educational Degree"),
   
-  sidebarLayout(
-    sidebarPanel(
-      selectInput(inputId = "selected_year",
-                  label = "Choose Year:",
-                  choices = unique(filtered_data$year),
-                  selected = 2023)
-    ),
+  tabPanel(
+    title = "Income Plot",
     
-    mainPanel(
-      plotOutput("income_plot")
+    sidebarLayout(
+      sidebarPanel(
+        selectInput (inputId = "selected_degree",
+                    label = "Select Educational Degree(s):",
+                    choices = degree_choices,
+                    multiple = TRUE,
+                    selectize = TRUE,
+                    selected = degree_choices), 
+        
+        # Dropdown for selecting a single year
+        selectInput(inputId = "selected_year",
+                    label = "Select Year:",
+                    choices = year_choices,
+                    selected = 2023)  # Default to 2023
+      ),
+      
+      mainPanel(
+        plotOutput("income_plot"),
+        dataTableOutput("income_table")
+      )
     )
   )
 )
@@ -37,21 +56,37 @@ ui <- fluidPage(
 # Create the server logic
 server <- function(input, output) {
   
-  # Create a reactive plot based on the selected year
-  output$income_plot <- renderPlot({
-    # Filter data for the selected year
-    year_data <- filtered_data %>%
-      filter(year == input$selected_year)
-    
-    # Create the plot
-    ggplot(year_data, aes(x = characteristic, y = median_income, fill = characteristic)) +
-      geom_bar(stat = "identity") +
-      labs(title = paste("Median Income by Educational Degree in", input$selected_year),
-           x = "Educational Degree",
-           y = "Median Income") +
-      theme_minimal() +
-      theme(axis.text.x = element_text(angle = 45, hjust = 1)) # Tilt labels for readability
+  reactive_data <- reactive({
+    dataframe_hinc |>
+      filter(
+        year == input |> pluck("selected_year"),
+        characteristic %in% (input |> pluck("selected_degree"))
+      )
   })
+  
+  output$income_plot <- renderPlot({
+    ggplot(reactive_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
+      geom_bar(stat = "identity") +
+      labs(
+        title = paste("Median Income by Educational Degree in", input |> pluck("selected_year")),
+        x = "Educational Degree",
+        y = "Median Income"
+      ) +
+      theme_minimal() +
+      theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  })
+  
+  output$income_table <- renderDataTable({
+    dataframe_hinc |>
+        filter(
+          characteristic %in% (input |> pluck("selected_degree"))
+        ) |>
+      arrange(year, desc(median_income)) |>
+      select(Year = year, 'Degree of Householder' = characteristic, `Median Income, in Dollars` = median_income)
+  }, options = list(
+    pageLength = 9,  # Default number of entries to show
+    lengthMenu = c(9, 18, 50, 100, "All")  # Dropdown options for number of entries
+  ))
 }
 
 # Run the application
