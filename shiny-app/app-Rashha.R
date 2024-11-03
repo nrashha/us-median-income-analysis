@@ -68,7 +68,9 @@ server <- function(input, output) {
     ggplot(reactive_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
       geom_bar(stat = "identity") +
       labs(
-        title = paste("Median Income by Educational Degree in", input |> pluck("selected_year")),
+        title = paste("Median Income by Educational Degree in", 
+                      input |> 
+                        pluck("selected_year")),
         x = "Educational Degree",
         y = "Median Income"
       ) +
