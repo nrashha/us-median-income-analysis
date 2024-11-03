@@ -63,7 +63,7 @@ ui <- fluidPage(
         sidebarPanel(
           radioButtons(
             inputId = "display_option",
-            label = "Select Display Option:",
+            label = "Select Household Income Option:",
             choices = income_type_values,
             selected = "both"
           ),
@@ -81,7 +81,7 @@ ui <- fluidPage(
               resetOnNew = TRUE
             )
           ),
-          tableOutput(outputId = "selected_points"),
+          dataTableOutput(outputId = "selected_points"),
           width = 9
         )
       )
@@ -164,44 +164,45 @@ server <- function(input, output){
         legend.title = element_text(size = 14, face = "bold"),
         legend.text = element_text(size = 12),
         legend.position = if (input$display_option == "both") "bottom" else "none",
-        panel.background = element_rect(fill = "white"),
-        panel.grid.major = element_line(color = "grey80", linetype = "dotted"),
-        panel.grid.minor = element_blank(),
-        plot.margin = margin(15, 15, 15, 15)
+        panel.grid.major = element_line(color = "grey80", linetype = "dotted")
       ) +
-      # change y-axis scale to represent dollars 
+      # Change y-axis scale to represent dollars 
       scale_y_continuous(labels = scales::dollar_format())
   })
   
-  output$selected_points <- renderTable({
-    # Get the years from the brushed area using the filtered_data
-    brushed_years <- brushedPoints(filtered_data(), 
-                                   input$plot_brush,
-                                   xvar = "year",
-                                   yvar = "value")$year
-    
-    if (length(brushed_years) > 0) {
-      summary_stats |>
-        filter(year %in% brushed_years) |>
-        select(
-          year,
-          median_inc,
-          change_median_income,
-          mean_inc,
-          change_mean_income
-        ) |>
-        # rename column names
-        rename(
-          "Year" = year,
-          "Median Income ($)" = median_inc,
-          "Change in Median ($)" = change_median_income,
-          "Mean Income ($)" = mean_inc,
-          "Change in Mean ($)" = change_mean_income
-        )
-    } else {
-      NULL  # Return NULL if no points are selected using brush
-    }
-  }) 
+  # Display detailed summary information using datatable() 
+  output$selected_points <-
+    renderDataTable({
+      # Get the years from the brushed area using the filtered_data
+      brushed_years <-
+        brushedPoints(filtered_data(),
+                      input$plot_brush,
+                      xvar = "year",
+                      yvar = "value")$year
+      
+      if (length(brushed_years) > 0) {
+        summary_stats |>
+          filter(year %in% brushed_years) |>
+          select(
+            year,
+            median_inc,
+            change_median_income,
+            mean_inc,
+            change_mean_income
+          ) |>
+          datatable(
+            colnames = c("Year",
+                         "Median Income ($)",
+                         "Change in Median ($)",
+                         "Mean Income ($)",
+                         "Change in Mean ($)"),
+            rownames = FALSE
+          )
+      } else {
+        NULL  # Return NULL if no points are selected using brush
+      }
+    })
+  
 
   
   
