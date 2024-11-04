@@ -2,6 +2,8 @@ library(shiny)
 library(tidyverse)
 library(DT)
 library(shinythemes)
+library(scales)
+library(plotly)
 
 
 # =============================================================================
@@ -28,7 +30,22 @@ load("data/summary2.RData")
 # Creating global variables for button options
 # =============================================================================
 
+# Used to identify unique education levels
 education_choices <- unique(dataframe_hinc$characteristic)
+
+# Dictionary of user friendly labels for each education level
+education_choices_labels <- c("All Education Levels" = "All Education Levels",
+                              "Less than 9th Grade" = education_choices[3],
+                              "9th to 12 Grade (No Diploma)" = 
+                                education_choices[4],
+                              "High School Graduate\n(includes equivalency)" = 
+                                education_choices[5],
+                              "Some College, No Degree" = education_choices[6],
+                              "Associate Degree" = education_choices[7],
+                              "Bachelor's Degree" = education_choices[9],
+                              "Master's Degree" = education_choices[10],
+                              "Professional Degree" = education_choices[11],
+                              "Doctorate Degree" = education_choices[12])
 
 degree_choices <- dataframe_hinc |>
   filter(!characteristic %in% c("All Households", "All households", ".Total (25+ years)", 
@@ -109,21 +126,19 @@ ui <- fluidPage(
     
     # Tab 2: Education (DESHAN)
     tabPanel(
-      title = "Education Level over Time",
-      
+      title = "Count of Householders by Education Level (2012-2023)",
       # Sidebar panel with drop-down menu of education levels
       sidebarLayout(
         sidebarPanel(
-          selectInput(
-            inputId = "education",
-            label = "Education Level of Householder Count over Time",
-            choices = education_choices
-          )
+          selectInput(inputId = "education",
+                      label = "Education Level of Householder Count over 
+                                 Time",
+                      choices = education_choices_labels),
+          helpText("Tip: Hover over any point to check the education level,
+                   number of people of that education level, and which year"),
+          width = 3
         ),
-        
-        mainPanel(
-          plotOutput(outputId = "education_level_lineplot")
-        )
+        mainPanel(plotlyOutput(outputId = "education_level_lineplot"))
       )
     ),
     
@@ -252,23 +267,60 @@ server <- function(input, output){
     })
   
 
-  
-  
   # TAB 2: EDUCATION (DESHAN)
-  output$education_level_lineplot <-
-    renderPlot({
-      y_label <-
-        names(education_choices)[education_choices == input$education]
-      # names(price_buckets)[price_buckets == input$bucket]
-      
-      ggplot(dataframe_hinc |>
-               filter(characteristic == input$education)) +
-        geom_line(aes(x = year, y = total)) +
-        labs(y = y_label,
-             x = "Year") +
+  output$education_level_lineplot <- renderPlotly({
+    # Pulling respective label for variable using a dictionary
+    y_label <-
+      names(education_choices_labels)[education_choices_labels == input$education]
+    
+    #' Using ggplotly to create interactive plot.
+    #' I use conditional statements to construct the plot for 
+    #' "All Education Levels" and individual Education levels
+    ggplotly(ggplot({if (input$education != "All Education Levels")
+      dataframe_hinc |> filter(characteristic == input$education)
+      else dataframe_hinc |>
+        filter(! characteristic == c("All households",
+                                     "....Total, 25 years and over")) |>
+        filter(characteristic != "All Households") |>
+        filter(characteristic != "Bachelor's degree or more")},
+      aes(x = year, 
+          y = total,
+          group = characteristic,   #' Grouping by characteristic so that
+          #' "All Education Levels" plot separate
+          #' lines for each Education Level
+          color = characteristic
+      )) +
+        geom_line() + 
+        geom_point() +
+        scale_x_continuous(breaks = breaks_pretty()) +
+        #' Manually colored by characteristic as dynamic implementation via
+        #' color_label similar to y_label is not compatible with shinyApp.
+        {if (input$education != "All Education Levels")
+          scale_color_manual(
+            values = c("Less than 9th grade" = "#DB73FB", 
+                       "9th to 12th grade, no diploma" = "#07C2A0", 
+                       "High school graduate (includes equivalency)" = "#609CFF",
+                       "Associate degree" = "#FF61C3", 
+                       "Some college, no degree" = "#02B9E3",
+                       "..Bachelor's degree" = "#F8766D", 
+                       "..Master's degree" = "#93AA01", 
+                       "..Professional degree" = "#00BA39", 
+                       "..Doctorate degree" = "#D29200")
+          )} +
+        # Using `str_glue()` to have plot accurate titles
+        labs(y = str_glue("Count of {y_label}"),
+             x = "Year",
+             title = str_glue("Count of {y_label}\nHouseholders from 2012 to 2023")) +
         theme_classic() +
-        theme(text = element_text(size = 20))
-    })
+        theme(plot.title = element_text(hjust = 0.5, size = 12),
+              axis.title.x = element_text(size = 10),
+              axis.title.y = element_text(size = 10),
+              # Added a lot of header margin due to clipping of text with plot
+              plot.margin = margin(40, 15, 15, 15)) +
+        guides(color = FALSE, group = FALSE),
+      tooltip = c("year", "total", "characteristic"))
+  })
+
   # TAB 3: Median Income by Degree (Rashha) 
   degree_data <- reactive({
     dataframe_hinc |>
