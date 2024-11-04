@@ -31,8 +31,8 @@ load("data/summary2.RData")
 education_choices <- unique(dataframe_hinc$characteristic)
 
 degree_choices <- dataframe_hinc |>
-  filter(!characteristic %in% c("All Households", "All households", "....Total, 25 years and over", 
-                                "Bachelor's degree or more")) |>
+  filter(!characteristic %in% c("All Households", "All households", ".Total (25+ years)", 
+                                "Bachelor's Degree or more")) |>
   pull(characteristic) |>
   unique()
 

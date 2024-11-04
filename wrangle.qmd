@@ -106,42 +106,26 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                           range = "AR10:AU11")) |>
     drop_na() |>
     clean_names() |>
-    # Extract year only
     mutate(year =  as.numeric(str_extract("hinc2023", "\\d{4}"))) |>
-    rename(median_income = value_dol_1) |>
-    rename(mean_income = value_dol_3) |>
-    rename(standard_median_error = standard_error_dol_2) |>
-    rename(standard_mean_error = standard_error_dol_4) |>
+    rename(median_income = value_dol_1, 
+           mean_income = value_dol_3,
+           standard_median_error = standard_error_dol_2, 
+           standard_mean_error = standard_error_dol_4) |>
     relocate(year, .before = total) |>
-    relocate(mean_income, .after = total) |>
-    relocate(median_income, .after = total) |>
-    relocate(standard_median_error, .after = mean_income) |>
-    relocate(standard_mean_error, .after = standard_median_error) |>
-    bind_rows(
-        bind_cols(tibble(characteristic),
+  bind_rows(
+        bind_cols(characteristic,
                   read_excel("raw-data/hinc.xlsx",
                              sheet = "hinc2023",
                              range = "B96:AQ108")) |>
-          full_join(bind_cols(tibble(characteristic),
+          full_join(bind_cols(characteristic,
                               read_excel("raw-data/hinc.xlsx",
                                          sheet = "hinc2023", 
                                          range = "AR96:AU108"))) |>
+  
           drop_na() |>
           clean_names() |>
-          rename(standard_median_error = x3) |>
-          rename(standard_mean_error = x5) |>
-          mutate(characteristic = recode(characteristic,
-                                         "....Total, 25 years and over" = "Total (25+ years)",
-                                         "Less than 9th grade" = "<9th Grade",
-                                         "9th to 12th grade, no diploma" = "9-12th (No Diploma)",
-                                         "High school graduate (includes equivalency)" = "High School Graduate",
-                                         "Some college, no degree" = "Some College (No Degree)",
-                                         "Associate degree" = "Associate Degree",
-                                         "Bachelor's degree or more" = "Bachelor's Degree or More",
-                                         "..Bachelor's degree" = "Bachelor's Degree",
-                                         "..Master's degree" = "Master's Degree",
-                                         "..Professional degree" = "Professional Degree",
-                                         "..Doctorate degree" = "Doctorate Degree")) |>
+          rename(standard_median_error = x3,
+                 standard_mean_error = x5) |>
           mutate(median_income = as.numeric(median_income),
                  mean_income = as.numeric(mean_income),
                  standard_median_error = as.numeric(standard_median_error),
@@ -187,18 +171,6 @@ for (i in hinc_sheet_names) {
         clean_names() |>
         rename(standard_median_error = x3) |>
         rename(standard_mean_error = x5) |>
-        mutate(characteristic = recode(characteristic,
-                                         "....Total, 25 years and over" = "Total (25+ years)",
-                                         "Less than 9th grade" = "<9th Grade",
-                                         "9th to 12th grade, no diploma" = "9-12th (No Diploma)",
-                                         "High school graduate (includes equivalency)" = "High School Graduate",
-                                         "Some college, no degree" = "Some College (No Degree)",
-                                         "Associate degree" = "Associate Degree",
-                                         "Bachelor's degree or more" = "Bachelor's Degree or More",
-                                         "..Bachelor's degree" = "Bachelor's Degree",
-                                         "..Master's degree" = "Master's Degree",
-                                         "..Professional degree" = "Professional Degree",
-                                         "..Doctorate degree" = "Doctorate Degree")) |>
         mutate(median_income = as.numeric(median_income),
                mean_income = as.numeric(mean_income),
                standard_median_error = as.numeric(standard_median_error),
@@ -275,5 +247,22 @@ summary2 <- summary_stats |>
     values_to = "value"       
   )
 
+```
+
+
+```{r}
+unique(dataframe_hinc$characteristic)
+```
+```{r}
+head(dataframe_hinc)
+
+# Display the structure of the dataframe to inspect column types and sizes
+str(dataframe_hinc)
+
+# Get a summary of each column in the dataframe
+summary(dataframe_hinc)
+
+# View the dataframe in a scrollable viewer (useful if running in an interactive R session)
+View(dataframe_hinc)
 ```
 
