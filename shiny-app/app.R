@@ -1,6 +1,7 @@
 library(shiny)
 library(tidyverse)
 library(DT)
+library(shinythemes)
 
 
 # =============================================================================
@@ -54,6 +55,7 @@ income_type_values <- c(
 # =============================================================================
 
 ui <- fluidPage(
+  theme = shinytheme("united"),
   # Overarching title for the app
   titlePanel("Changes in Income based on Education Level in the US"),
   
@@ -131,11 +133,13 @@ ui <- fluidPage(
                       multiple = TRUE,
                       selectize = TRUE,
                       selected = degree_choices),
+          helpText("Please choose relevant educational degrees from the above drop-down menu. To deselect a degree, click on the corresponding option and press delete on your keyboard."),
           
           selectInput(inputId = "selected_year",
                       label = "Select Year:",
                       choices = year_choices,
-                      selected = 2023)
+                      selected = 2023), 
+          helpText("Please choose the year you would like to explore the Median Income vs. Educational Degree relationship for."),
         ),
         
         mainPanel(
@@ -254,14 +258,13 @@ server <- function(input, output){
         theme_classic() +
         theme(text = element_text(size = 20))
     })
-  # TAB 3: Median Income by Degree (YOUR APP) - Change 2
+  # TAB 3: Median Income by Degree (Rashha) 
   degree_data <- reactive({
     dataframe_hinc |>
       filter(year == input$selected_year,
              characteristic %in% input$selected_degree)
   })
   
-  # Plot for Median Income by Degree - Change 3
   output$degree_income_plot <- renderPlot({
     ggplot(degree_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
       geom_bar(stat = "identity") +
@@ -274,7 +277,6 @@ server <- function(input, output){
       theme(axis.text.x = element_text(angle = 45, hjust = 1))
   })
   
-  # Data table for Median Income by Degree - Change 4
   output$degree_income_table <- renderDataTable({
     dataframe_hinc |>
       filter(characteristic %in% input$selected_degree) |>

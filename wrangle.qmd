@@ -130,6 +130,18 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
           clean_names() |>
           rename(standard_median_error = x3) |>
           rename(standard_mean_error = x5) |>
+          mutate(characteristic = recode(characteristic,
+                                         "....Total, 25 years and over" = "Total (25+ years)",
+                                         "Less than 9th grade" = "<9th Grade",
+                                         "9th to 12th grade, no diploma" = "9-12th Grade (No Diploma)",
+                                         "High school graduate (includes equivalency)" = "High School Graduate",
+                                         "Some college, no degree" = "Some College (No Degree)",
+                                         "Associate degree" = "Associate Degree",
+                                         "Bachelor's degree or more" = "Bachelor's Degree or More",
+                                         "..Bachelor's degree" = "Bachelor's Degree",
+                                         "..Master's degree" = "Master's Degree",
+                                         "..Professional degree" = "Professional Degree",
+                                         "..Doctorate degree" = "Doctorate Degree")) |>
           mutate(median_income = as.numeric(median_income),
                  mean_income = as.numeric(mean_income),
                  standard_median_error = as.numeric(standard_median_error),
@@ -175,6 +187,18 @@ for (i in hinc_sheet_names) {
         clean_names() |>
         rename(standard_median_error = x3) |>
         rename(standard_mean_error = x5) |>
+        mutate(characteristic = recode(characteristic,
+                                       "....Total, 25 years and over" = "Total (25+ years)",
+                                       "Less than 9th grade" = "<9th Grade",
+                                       "9th to 12th grade, no diploma" = "9-12th (No Diploma)",
+                                       "High school graduate (includes equivalency)" = "High School Graduate",
+                                       "Some college, no degree" = "Some College (No Degree)",
+                                       "Associate degree" = "Associate Degree",
+                                       "Bachelor's degree or more" = "Bachelor's Degree or More",
+                                       "..Bachelor's degree" = "Bachelor's Degree",
+                                       "..Master's degree" = "Master's Degree",
+                                       "..Professional degree" = "Professional Degree",
+                                       "..Doctorate degree" = "Doctorate Degree")) |>
         mutate(median_income = as.numeric(median_income),
                mean_income = as.numeric(mean_income),
                standard_median_error = as.numeric(standard_median_error),
@@ -185,6 +209,7 @@ for (i in hinc_sheet_names) {
 }
 
 ```
+
 ```{r}
 summary_stats <- dataframe_hinc |>
   select(year, median_income, mean_income)
