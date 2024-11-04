@@ -72,7 +72,8 @@ ui <- fluidPage(
     # Tab 1: Median vs. Mean Household Income (MARIA)
     tabPanel(
       title = "Household Income Comparison (2012-2023)",
-      
+      # Learned about helpText from:
+      # https://shiny.posit.co/r/reference/shiny/0.11.1/helptext
       # Layout to choose income type
       sidebarLayout(
         sidebarPanel(
@@ -87,6 +88,10 @@ ui <- fluidPage(
           width = 3
         ),
         
+        # Learned about brushOpts + usage from:
+        # https://shiny.posit.co/r/reference/shiny/0.13.0/brushopts
+        # and https://mastering-shiny.org/action-graphics.html
+        # and https://shiny.posit.co/r/reference/shiny/0.14/plotoutput
         # Plot and table for mean vs. median
         mainPanel(
           plotOutput(
@@ -166,6 +171,9 @@ server <- function(input, output){
       filter(income_type %in% c("mean_inc", "median_inc"))
     
     # Further filter based on user input (mean vs. median vs. both)
+    # Referenced:
+    # https://stackoverflow.com/questions/45816510/use-
+    # dplyr-conditional-filter-in-reactive-function-in-shiny
     if (input$display_option == "mean") {
       data |> filter(income_type == "mean_inc")
     } else if (input$display_option == "median") {
@@ -184,14 +192,15 @@ server <- function(input, output){
       geom_line(linewidth = 1.2) +
       geom_point(size = 3) +
       scale_color_manual(
-        values = c("mean_inc" = "#FF6B6B", "median_inc" = "#4ECDC4"),
-        labels = c("mean_inc" = "Mean Income", "median_inc" = "Median Income")
-      ) +
+         values = c("mean_inc" = "#FF6B6B", "median_inc" = "#4ECDC4"),
+         labels = c("mean_inc" = "Mean Income", "median_inc" = "Median Income")
+       ) +
       labs(
         x = "Year",
         y = "Income",
         color = "Income Type",
         # change plot title based on user's selection
+        # Referenced: https://dplyr.tidyverse.org/reference/case_when.html
         title = case_when(
           input$display_option == "both" ~ "Mean vs. Median Household Income in the US",
           input$display_option == "mean" ~ "Mean Household Income in the US",
@@ -215,6 +224,8 @@ server <- function(input, output){
   })
   
   # Display detailed summary table information using dataTable() 
+  # Referenced: https://shiny.posit.co/r/reference/shiny/0.14/plotoutput ex.
+  # Referenced Prof. Bailey's demo project for dataTable usage
   output$selected_points <-
     renderDataTable({
       # Get the years using brushedPoints() and the filtered_data

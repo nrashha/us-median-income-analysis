@@ -184,6 +184,13 @@ for (i in hinc_sheet_names) {
 ```
 
 ```{r}
+summary_stats <- dataframe_hinc |>
+  select(year, median_income, mean_income)
+
+
+```
+
+```{r}
 #| label: Joining-Tables
 #| include: true
 #| warning: false
@@ -205,7 +212,7 @@ dataframe_hinc_life_expect <- dataframe_hinc |>
 ```
 
 ```{r}
-#| label: Extract-MedianHINC
+#| label: Extract-Median-Mean-HINC
 #| include: true
 #| warning: false
 
@@ -232,6 +239,39 @@ for (i in sheet_names) {
    # Bind the new data to the existing median_hinc tibble
    median_hinc <- bind_rows(median_hinc, temp_hinc)
 }
+
+mean_hinc <- tibble()
+
+# Iterating through all sheets to extract mean household income data 
+for (i in sheet_names) {
+   # Read the data, clean it, and process it
+   temp_hinc <- read_excel("raw-data/hinc.xlsx", 
+                          sheet = i, 
+                          range = "AT10:AT11") |>
+    clean_names() |>
+    rename(mean_inc = value_dol) |> 
+    mutate(year = str_extract(i, "\\d{4}")) |>
+    relocate(year, .before = mean_inc)
+
+   # Bind the new data to the existing median_hinc tibble
+   mean_hinc <- bind_rows(mean_hinc, temp_hinc)
+}
+
+# combining both tables together 
+summary_stats <- left_join(median_hinc, mean_hinc) |>
+  arrange(year) |>
+   mutate(
+    change_median_income = median_inc - lag(median_inc),
+    change_mean_income = mean_inc - lag( mean_inc )
+  )
+
+# using pivot_longer() to create long version of table for graphing purposes
+summary2 <- summary_stats |>
+  pivot_longer(
+    #cols = c(median_inc, mean_inc, change_median_income, change_mean_income),
+    names_to = "income_type", 
+    values_to = "value"       
+  )
 
 ```
 
