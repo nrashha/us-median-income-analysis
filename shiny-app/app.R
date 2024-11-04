@@ -1,5 +1,7 @@
 library(shiny)
 library(tidyverse)
+library(DT)
+library(shinythemes)
 
 
 # =============================================================================
@@ -28,6 +30,18 @@ load("data/summary2.RData")
 
 education_choices <- unique(dataframe_hinc$characteristic)
 
+degree_choices <- dataframe_hinc |>
+  filter(!characteristic %in% c("All Households", "All households", "....Total, 25 years and over", 
+                                "Bachelor's degree or more")) |>
+  pull(characteristic) |>
+  unique()
+
+# For Median vs. Degree Tab
+
+year_choices <- dataframe_hinc |>
+  pull(year) |>
+  unique() |>
+  sort()
 
 # Used for Median vs. Mean tab
 income_type_values <- c(
@@ -41,6 +55,7 @@ income_type_values <- c(
 # =============================================================================
 
 ui <- fluidPage(
+  theme = shinytheme("united"),
   # Overarching title for the app
   titlePanel("Changes in Income based on Education Level in the US"),
   
@@ -54,16 +69,17 @@ ui <- fluidPage(
   navbarPage(
     "Select a Tab:",
     
-    # Tab 1: Median vs. Mean Household Income
+    # Tab 1: Median vs. Mean Household Income (MARIA)
     tabPanel(
       title = "Household Income Comparison (2012-2023)",
-      
+      # Learned about helpText from:
+      # https://shiny.posit.co/r/reference/shiny/0.11.1/helptext
       # Layout to choose income type
       sidebarLayout(
         sidebarPanel(
           radioButtons(
             inputId = "display_option",
-            label = "Select Display Option:",
+            label = "Select Household Income Option:",
             choices = income_type_values,
             selected = "both"
           ),
@@ -72,6 +88,10 @@ ui <- fluidPage(
           width = 3
         ),
         
+        # Learned about brushOpts + usage from:
+        # https://shiny.posit.co/r/reference/shiny/0.13.0/brushopts
+        # and https://mastering-shiny.org/action-graphics.html
+        # and https://shiny.posit.co/r/reference/shiny/0.14/plotoutput
         # Plot and table for mean vs. median
         mainPanel(
           plotOutput(
@@ -81,13 +101,13 @@ ui <- fluidPage(
               resetOnNew = TRUE
             )
           ),
-          tableOutput(outputId = "selected_points"),
+          dataTableOutput(outputId = "selected_points"),
           width = 9
         )
       )
     ),
     
-    # Tab 2: Education
+    # Tab 2: Education (DESHAN)
     tabPanel(
       title = "Education Level over Time",
       
@@ -105,9 +125,37 @@ ui <- fluidPage(
           plotOutput(outputId = "education_level_lineplot")
         )
       )
+    ),
+    
+    # Tab 3: Median Income by Educational Degree (Rashha)
+    tabPanel(
+      title = "Median Income of Householder by Educational Degree",
+      sidebarLayout(
+        sidebarPanel(
+          selectInput(inputId = "selected_degree",
+                      label = "Select Educational Degree(s):",
+                      choices = degree_choices,
+                      multiple = TRUE,
+                      selectize = TRUE,
+                      selected = degree_choices),
+          helpText("Please choose relevant educational degrees from the above drop-down menu. To deselect a degree, click on the corresponding option and press delete on your keyboard."),
+          
+          selectInput(inputId = "selected_year",
+                      label = "Select Year:",
+                      choices = year_choices,
+                      selected = 2023), 
+          helpText("Please choose the year you would like to explore the Median Income vs. Educational Degree relationship for."),
+        ),
+        
+        mainPanel(
+          plotOutput("degree_income_plot"),
+          dataTableOutput("degree_income_table")
+        )
+      )
     )
   )
 )
+  
 
 # =============================================================================
 # Server
@@ -115,14 +163,17 @@ ui <- fluidPage(
 server <- function(input, output){
   
   
-  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME
+  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
   # reactive filtering based on button input
   filtered_data <- reactive({
     # Filter for only both mean and median income types
     data <- summary2 |> 
       filter(income_type %in% c("mean_inc", "median_inc"))
     
-    # Further filter based on user input
+    # Further filter based on user input (mean vs. median vs. both)
+    # Referenced:
+    # https://stackoverflow.com/questions/45816510/use-
+    # dplyr-conditional-filter-in-reactive-function-in-shiny
     if (input$display_option == "mean") {
       data |> filter(income_type == "mean_inc")
     } else if (input$display_option == "median") {
@@ -134,25 +185,29 @@ server <- function(input, output){
   
   # plot for median and mean household incomes
   output$income_plot <- renderPlot({
+    # Line graph for median and mean household income 
     ggplot(filtered_data(), aes(x = year, y = value,
                                 color = income_type, 
                                 group = income_type)) +
-      geom_line(size = 1.2) +
+      geom_line(linewidth = 1.2) +
       geom_point(size = 3) +
       scale_color_manual(
-        values = c("mean_inc" = "#FF6B6B", "median_inc" = "#4ECDC4"),
-        labels = c("mean_inc" = "Mean Income", "median_inc" = "Median Income")
-      ) +
+         values = c("mean_inc" = "#FF6B6B", "median_inc" = "#4ECDC4"),
+         labels = c("mean_inc" = "Mean Income", "median_inc" = "Median Income")
+       ) +
       labs(
         x = "Year",
-        y = "Income (Dollars)",
+        y = "Income",
         color = "Income Type",
+        # change plot title based on user's selection
+        # Referenced: https://dplyr.tidyverse.org/reference/case_when.html
         title = case_when(
           input$display_option == "both" ~ "Mean vs. Median Household Income in the US",
           input$display_option == "mean" ~ "Mean Household Income in the US",
           input$display_option == "median" ~ "Median Household Income in the US"
         )
       ) +
+      # styling plot
       theme(
         plot.title = element_text(hjust = 0.5, size = 25, face = "bold"),
         axis.title.x = element_text(size = 20, face = "bold"),
@@ -160,52 +215,46 @@ server <- function(input, output){
         axis.text = element_text(size = 12),
         legend.title = element_text(size = 14, face = "bold"),
         legend.text = element_text(size = 12),
-        legend.position = if (input$display_option == "both") "bottom" else "none",
-        panel.background = element_rect(fill = "white"),
-        panel.grid.major = element_line(color = "grey80", linetype = "dotted"),
-        panel.grid.minor = element_blank(),
-        plot.margin = margin(15, 15, 15, 15)
+        legend.position = if (input$display_option == "both") "bottom" 
+                          else "none",
+        panel.grid.major = element_line(color = "grey80", linetype = "dotted")
       ) +
+      # Change y-axis scale to represent dollars 
       scale_y_continuous(labels = scales::dollar_format())
   })
   
-  output$selected_points <- renderTable({
-    # Get the years from the brushed area using the filtered_data
-    brushed_years <- brushedPoints(filtered_data(), 
-                                   input$plot_brush,
-                                   xvar = "year",
-                                   yvar = "value")$year
-    
-    if (length(brushed_years) > 0) {
-      summary_stats |>
-        filter(year %in% brushed_years) |>
-        select(
-          year,
-          median_inc,
-          change_median_income,
-          mean_inc,
-          change_mean_income
-        ) |>
-        rename(
-          "Year" = year,
-          "Median Income ($)" = median_inc,
-          "Change in Median ($)" = change_median_income,
-          "Mean Income ($)" = mean_inc,
-          "Change in Mean ($)" = change_mean_income
-        )
-    } else {
-      NULL  # Return NULL if no points are selected using brush
-    }
-  }) 
+  # Display detailed summary table information using dataTable() 
+  # Referenced: https://shiny.posit.co/r/reference/shiny/0.14/plotoutput ex.
+  # Referenced Prof. Bailey's demo project for dataTable usage
+  output$selected_points <-
+    renderDataTable({
+      # Get the years using brushedPoints() and the filtered_data
+      brushed_years <-
+        brushedPoints(filtered_data(),
+                      input$plot_brush,
+                      xvar = "year",
+                      yvar = "value")$year
+  
+      if (length(brushed_years) > 0) {
+          summary_stats |>
+          filter(year %in% brushed_years) |>
+          datatable(
+            colnames = c("Year",
+                         "Median Income ($)",
+                         "Change in Median ($)",
+                         "Mean Income ($)",
+                         "Change in Mean ($)"),
+            rownames = FALSE
+          )
+      } else {
+        NULL  # Return NULL if no points are selected using brush
+      }
+    })
   
 
   
   
-  
-  
-  
-  
-  # TAB 2: EDUCATION
+  # TAB 2: EDUCATION (DESHAN)
   output$education_level_lineplot <-
     renderPlot({
       y_label <-
@@ -220,6 +269,34 @@ server <- function(input, output){
         theme_classic() +
         theme(text = element_text(size = 20))
     })
+  # TAB 3: Median Income by Degree (Rashha) 
+  degree_data <- reactive({
+    dataframe_hinc |>
+      filter(year == input$selected_year,
+             characteristic %in% input$selected_degree)
+  })
+  
+  output$degree_income_plot <- renderPlot({
+    ggplot(degree_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
+      geom_bar(stat = "identity") +
+      labs(
+        title = paste("Median Income by Educational Degree in", input$selected_year),
+        x = "Educational Degree",
+        y = "Median Income"
+      ) +
+      theme_minimal() +
+      theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  })
+  
+  output$degree_income_table <- renderDataTable({
+    dataframe_hinc |>
+      filter(characteristic %in% input$selected_degree) |>
+      arrange(year, desc(median_income)) |>
+      select(Year = year, Degree = characteristic, `Median Income, in Dollars` = median_income)
+  }, options = list(
+    pageLength = 9,
+    lengthMenu = c(9, 18, 50, 100, "All")
+  ))
 }
 
 # =============================================================================
