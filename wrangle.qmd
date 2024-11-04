@@ -185,39 +185,11 @@ for (i in hinc_sheet_names) {
 }
 
 ```
-```{r}
-summary_stats <- dataframe_hinc |>
-  select(year, median_income, mean_income)
-
-
-```
-
-
-```{r}
-#| label: Joining-Tables
-#| include: true
-#| warning: false
-
-# Joining the HINC data with Life Expectancy Data
-life_expect <- read_excel("raw-data/hinc.xlsx", 
-                          sheet = "lifeexpect", 
-                          range = "A1:C13")
-  
-# Performing left join on year 
-dataframe_hinc_life_expect <- dataframe_hinc |> 
-  filter(characteristic == "All households" | 
-           characteristic == "All Households") |>
-  left_join(life_expect, by = c("year" = "Year")) |>
-  clean_names() |>
-  relocate(growth_rate, .after = year) |>
-  relocate(life_expectancy, .after = year)
-
-```
 
 
 
 ```{r}
-#| label: Extract-MedianHINC
+#| label: Extract-Median-Mean-HINC
 #| include: true
 #| warning: false
 
@@ -227,7 +199,7 @@ sheet_names <- c("hinc2023","hinc2022", "hinc2021",
                  "hinc2017", "hinc2016", "hinc2015",
                  "hinc2014", "hinc2013", "hinc2012")
 
-median_hinc <- tibble() # creating tibble to store data
+median_hinc <- tibble() # creating tibble to store median data
 
 
 # Iterating through all sheets to extract median household income data 
@@ -245,7 +217,7 @@ for (i in sheet_names) {
    median_hinc <- bind_rows(median_hinc, temp_hinc)
 }
 
-mean_hinc <- tibble()
+mean_hinc <- tibble()  # creating tibble to store mean data
 
 # Iterating through all sheets to extract mean household income data 
 for (i in sheet_names) {
@@ -265,16 +237,18 @@ for (i in sheet_names) {
 # combining both tables together 
 summary_stats <- left_join(median_hinc, mean_hinc) |>
   arrange(year) |>
+  # Reference: https://dplyr.tidyverse.org/reference/lead-lag.html
    mutate(
     change_median_income = median_inc - lag(median_inc),
     change_mean_income = mean_inc - lag( mean_inc )
   )
 
+# using pivot_longer() to create long version of table for graphing purposes
 summary2 <- summary_stats |>
   pivot_longer(
-    cols = c(median_inc, mean_inc, change_median_income, change_mean_income  ),
-    names_to = "income_type",  # New column for income type
-    values_to = "value"        # New column for income values
+    cols = c(median_inc, mean_inc, change_median_income, change_mean_income),
+    names_to = "income_type", 
+    values_to = "value"       
   )
 
 ```
