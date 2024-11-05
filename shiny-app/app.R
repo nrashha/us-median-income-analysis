@@ -19,10 +19,10 @@ library(plotly)
 load("data/income.RData")
 
 # Load WIDE version of median and mean household income data
-load("data/summary_stats.RData")
+load("data/summary_wide.RData")
 
 # Load LONG version of median and mean household income data
-load("data/summary2.RData")
+load("data/summary_long.RData")
 
 
 
