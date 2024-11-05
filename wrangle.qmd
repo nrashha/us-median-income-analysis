@@ -74,6 +74,8 @@ library(purrr)
 #| include: true
 #| warning: false
 
+## Wrangling Househould Income Data and Education Levels by Deshan:
+
 # Vector of Sheet names of the raw datasheet
 hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020",
                       "hinc2019", "hinc2018", "hinc2017",
@@ -142,7 +144,6 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
 #' Educational Attainment of Householder bucketed by $5,000 buckets (labels in rows 
 #' 96-97, data in rows 98-108); Median Income (Value in column AR, Standard Error in
 #'  column AS); Mean Income (Value in column AT, Standard Error in column AU).  
-
 for (i in hinc_sheet_names) {
   temp_hinc <- read_excel("raw-data/hinc.xlsx",
                           sheet = i,
@@ -189,7 +190,7 @@ for (i in hinc_sheet_names) {
 #| include: true
 #| warning: false
 
-## Wrangling by Maria: 
+## Wrangling Median and Mean Household Income by Maria: 
 
 # Wrangling data for median household income from 2012-2023
 sheet_names <- c("hinc2023","hinc2022", "hinc2021",
@@ -249,22 +250,5 @@ summary2 <- summary_stats |>
     values_to = "value"       
   )
 
-```
-
-
-```{r}
-unique(dataframe_hinc$characteristic)
-```
-```{r}
-head(dataframe_hinc)
-
-# Display the structure of the dataframe to inspect column types and sizes
-str(dataframe_hinc)
-
-# Get a summary of each column in the dataframe
-summary(dataframe_hinc)
-
-# View the dataframe in a scrollable viewer (useful if running in an interactive R session)
-View(dataframe_hinc)
 ```
 
