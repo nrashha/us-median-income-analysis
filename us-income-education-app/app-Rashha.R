@@ -92,10 +92,10 @@ server <- function(input, output) {
   })
   
   output$dynamic_plot <- renderUI({
-    plotOutput("income_plot", width = paste0(input$plot_width, "px"), height = paste0(input$plot_height, "px"))
+    plotOutput("inc_plot", width = paste0(input$plot_width, "px"), height = paste0(input$plot_height, "px"))
   })
   
-  output$income_plot <- renderPlot({
+  output$inc_plot <- renderPlot({
     ggplot(reactive_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
       geom_bar(stat = "identity") +
       labs(
