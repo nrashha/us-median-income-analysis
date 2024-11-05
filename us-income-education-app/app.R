@@ -49,6 +49,8 @@ education_choices_labels <- c("All Education Levels" = "All Education Levels",
 
 # For Tab 3
 
+# renaming the characteristics to have better labels for our plot 
+
 dataframe_hinc <- dataframe_hinc |>
   mutate(characteristic = recode(characteristic,
                                  "....Total, 25 years and over" = "Total",
@@ -72,9 +74,10 @@ dataframe_hinc <- dataframe_hinc |>
   )
 
 # Define degree choices and available years
+
 degree_choices <- dataframe_hinc |>
   filter(!characteristic %in% c("All Households", "All households", "Total", 
-                                "Bachelor's degree or more", NA)) |>
+                                "Bachelor's Degree or More", NA)) |>
   pull(characteristic) |>
   unique()
 
@@ -82,12 +85,6 @@ year_choices <- dataframe_hinc |>
   pull(year) |>
   unique() |>
   sort()
-
-degree_choices <- dataframe_hinc |>
-  filter(!characteristic %in% c("All Households", "All households", ".Total (25+ years)", 
-                                "Bachelor's Degree or more")) |>
-  pull(characteristic) |>
-  unique()
 
 # For Median vs. Degree Tab
 
@@ -381,7 +378,7 @@ server <- function(input, output){
                       input |> 
                         pluck("selected_year")),
         x = "Educational Degree",
-        y = "Median Income",
+        y = "Median Income in USD",
         fill = "Educational Degree"
       ) +
       theme_minimal() +
