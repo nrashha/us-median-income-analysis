@@ -8,8 +8,8 @@ library(shiny)
 library(tidyverse)
 library(kableExtra)
 
-load("data/summary_stats.RData")
-load("data/summary2.RData")
+load("data/summary_wide.RData")
+load("data/summary_long.RData")
 
 # vector for options button
 income_type_values <- c(
