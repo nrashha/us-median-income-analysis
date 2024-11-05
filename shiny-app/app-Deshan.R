@@ -53,10 +53,10 @@ ui <-
                       choices = education_choices_labels),
           helpText("Tip: Hover over any point to check the education level,
                    number of people of that education level, and which year"),
-        checkboxGroupInput(inputId = "percentage",
-                           label = "% of Population",
-                           choices = percentage_of_householders)
-        ),
+        # checkboxGroupInput(inputId = "percentage",
+        #                    label = "% of Population",
+        #                    choices = percentage_of_householders)
+        # ),
         mainPanel(plotlyOutput(outputId = "education_level_lineplot"))
       )
     )
@@ -80,10 +80,10 @@ server <- function(input, output){
       ggplotly(ggplot({if (input$education != "All Education Levels")
         dataframe_hinc |> filter(characteristic == input$education)
         else dataframe_hinc |>
-          filter(! characteristic == c("All households",
+          filter(!characteristic %in% c("Bachelor's degree or more",
                                      "....Total, 25 years and over")) |>
-          filter(characteristic != "All Households") |>
-          filter(characteristic != "Bachelor's degree or more")},
+          filter(!characteristic %in% "All Households") |>
+          filter(!characteristic %in% "All households")},
         aes(x = year, 
             y = total,
             group = characteristic,   #' Grouping by characteristic so that

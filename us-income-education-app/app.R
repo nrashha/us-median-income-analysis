@@ -303,28 +303,26 @@ server <- function(input, output){
     y_label <-
       names(education_choices_labels)[education_choices_labels == input$education]
     
-    #' Using ggplotly to create interactive plot.
-    #' I use conditional statements to construct the plot for 
-    #' "All Education Levels" and individual Education levels
+    # Split "All Education Levels" from individual Education Levels
     ggplotly(ggplot({if (input$education != "All Education Levels")
       dataframe_hinc |> filter(characteristic == input$education)
       else dataframe_hinc |>
-        filter(! characteristic == c("All households",
-                                     "....Total, 25 years and over")) |>
-        filter(characteristic != "All Households") |>
-        filter(characteristic != "Bachelor's degree or more")},
-      aes(x = year, 
-          y = total,
-          group = characteristic,   #' Grouping by characteristic so that
-          #' "All Education Levels" plot separate
-          #' lines for each Education Level
-          color = characteristic
+        filter(!characteristic %in% c("All households",
+                                     "....Total, 25 years and over",
+                                     "All Households",
+                                     "Bachelor's degree or more"))} |>
+        # Renamed to have user friendly tooltips upon mouse hovering over plot
+        rename("Year" = "year",
+               "Total" = "total",
+               "Characteristic" = "characteristic"),
+      aes(x = Year, 
+          y = Total,
+          group = Characteristic,
+          color = Characteristic
       )) +
         geom_line() + 
         geom_point() +
         scale_x_continuous(breaks = breaks_pretty()) +
-        #' Manually colored by characteristic as dynamic implementation via
-        #' color_label similar to y_label is not compatible with shinyApp.
         {if (input$education != "All Education Levels")
           scale_color_manual(
             values = c("Less than 9th grade" = "#DB73FB", 
@@ -337,7 +335,6 @@ server <- function(input, output){
                        "..Professional degree" = "#00BA39", 
                        "..Doctorate degree" = "#D29200")
           )} +
-        # Using `str_glue()` to have plot accurate titles
         labs(y = str_glue("Count of {y_label}"),
              x = "Year",
              title = str_glue("Count of {y_label}\nHouseholders from 2012 to 2023")) +
@@ -348,7 +345,7 @@ server <- function(input, output){
               # Added a lot of header margin due to clipping of text with plot
               plot.margin = margin(40, 15, 15, 15)) +
         guides(color = FALSE, group = FALSE),
-      tooltip = c("year", "total", "characteristic"))
+      tooltip = c("x", "y", "group"))
   })
 
   # TAB 3: Median Income by Degree (Rashha) 
