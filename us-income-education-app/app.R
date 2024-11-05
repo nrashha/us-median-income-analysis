@@ -51,7 +51,7 @@ education_choices_labels <- c("All Education Levels" = "All Education Levels",
 
 # renaming the characteristics to have better labels for our plot 
 
-dataframe_hinc <- dataframe_hinc |>
+dataframe_hinc_1 <- dataframe_hinc |>
   mutate(characteristic = recode(characteristic,
                                  "....Total, 25 years and over" = "Total",
                                  "Less than 9th grade" = "<9th Grade",
@@ -75,23 +75,17 @@ dataframe_hinc <- dataframe_hinc |>
 
 # Define degree choices and available years
 
-degree_choices <- dataframe_hinc |>
+degree_choices <- dataframe_hinc_1 |>
   filter(!characteristic %in% c("All Households", "All households", "Total", 
                                 "Bachelor's Degree or More", NA)) |>
   pull(characteristic) |>
   unique()
 
-year_choices <- dataframe_hinc |>
+year_choices <- dataframe_hinc_1 |>
   pull(year) |>
   unique() |>
   sort()
 
-# For Median vs. Degree Tab
-
-year_choices <- dataframe_hinc |>
-  pull(year) |>
-  unique() |>
-  sort()
 
 # Used for Median vs. Mean tab
 income_type_values <- c(
@@ -359,7 +353,7 @@ server <- function(input, output){
 
   # TAB 3: Median Income by Degree (Rashha) 
   reactive_data <- reactive({
-    dataframe_hinc |>
+    dataframe_hinc_1 |>
       filter(
         year == input |> pluck("selected_year"),
         characteristic %in% (input |> pluck("selected_degree"))
@@ -395,7 +389,7 @@ server <- function(input, output){
   })
   
   output$income_table <- renderDataTable({
-    dataframe_hinc |>
+    dataframe_hinc_1 |>
       filter(
         year == input$selected_year,
         characteristic %in% (input |> pluck("selected_degree"))
