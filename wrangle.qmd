@@ -252,19 +252,5 @@ summary2 <- summary_stats |>
 ```
 
 
-```{r}
-unique(dataframe_hinc$characteristic)
-```
-```{r}
-head(dataframe_hinc)
 
-# Display the structure of the dataframe to inspect column types and sizes
-str(dataframe_hinc)
-
-# Get a summary of each column in the dataframe
-summary(dataframe_hinc)
-
-# View the dataframe in a scrollable viewer (useful if running in an interactive R session)
-View(dataframe_hinc)
-```
 
