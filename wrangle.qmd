@@ -189,6 +189,8 @@ for (i in hinc_sheet_names) {
 #| include: true
 #| warning: false
 
+## Wrangling by Maria: 
+
 # Wrangling data for median household income from 2012-2023
 sheet_names <- c("hinc2023","hinc2022", "hinc2021",
                  "hinc2020", "hinc2019", "hinc2018",
