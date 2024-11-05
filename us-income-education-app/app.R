@@ -134,8 +134,8 @@ ui <- fluidPage(
                       label = "Education Level of Householder Count over 
                                  Time",
                       choices = education_choices_labels),
-          helpText("Tip: Hover over any point to check the education level,
-                   number of people of that education level, and which year"),
+          helpText("Tip: Hover over any point to check the year, # of 
+                   householders of that education level, and education leve"),
           width = 3
         ),
         mainPanel(plotlyOutput(outputId = "education_level_lineplot"))
