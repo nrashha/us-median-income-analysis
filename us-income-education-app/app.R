@@ -285,10 +285,10 @@ server <- function(input, output){
           filter(year %in% brushed_years) |>
           datatable(
             colnames = c("Year",
-                         "Median Income ($)",
-                         "Change in Median ($)",
                          "Mean Income ($)",
-                         "Change in Mean ($)"),
+                         "Median Income ($)",
+                         "Change in Mean ($)",
+                         "Change in Median ($)"),
             rownames = FALSE
           )
       } else {
