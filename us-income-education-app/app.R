@@ -375,7 +375,7 @@ server <- function(input, output){
                       input |> 
                         pluck("selected_year")),
         x = "Educational Degree",
-        y = "Median Income",
+        y = "Median Income in USD",
         fill = "Educational Degree"
       ) +
       theme_minimal() +
