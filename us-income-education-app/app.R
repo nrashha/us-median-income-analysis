@@ -83,12 +83,6 @@ year_choices <- dataframe_hinc |>
   unique() |>
   sort()
 
-degree_choices <- dataframe_hinc |>
-  filter(!characteristic %in% c("All Households", "All households", ".Total (25+ years)", 
-                                "Bachelor's Degree or more")) |>
-  pull(characteristic) |>
-  unique()
-
 # For Median vs. Degree Tab
 
 year_choices <- dataframe_hinc |>
