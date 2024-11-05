@@ -49,6 +49,8 @@ education_choices_labels <- c("All Education Levels" = "All Education Levels",
 
 # For Tab 3
 
+# renaming the characteristics to have better labels for our plot 
+
 dataframe_hinc <- dataframe_hinc |>
   mutate(characteristic = recode(characteristic,
                                  "....Total, 25 years and over" = "Total",
@@ -72,9 +74,10 @@ dataframe_hinc <- dataframe_hinc |>
   )
 
 # Define degree choices and available years
+
 degree_choices <- dataframe_hinc |>
   filter(!characteristic %in% c("All Households", "All households", "Total", 
-                                "Bachelor's degree or more", NA)) |>
+                                "Bachelor's Degree or More", NA)) |>
   pull(characteristic) |>
   unique()
 
