@@ -149,10 +149,10 @@ ui <- fluidPage(
         sidebarPanel(
           selectInput(inputId = "selected_degree",
                       label = "Select Educational Degree(s):",
-                      choices = degree_choices,
+                      choices = education_choices_labels,
                       multiple = TRUE,
                       selectize = TRUE,
-                      selected = degree_choices),
+                      selected = education_choices_labels),
           helpText("Please choose relevant educational degrees from the above drop-down menu. To deselect a degree, click on the corresponding option and press delete on your keyboard."),
           
           selectInput(inputId = "selected_year",

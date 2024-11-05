@@ -17,6 +17,21 @@ degree_choices <- dataframe_hinc |>
   pull(characteristic) |>
   unique()
 
+education_choices <- unique(dataframe_hinc$characteristic)
+
+education_choices_labels <- c("All Education Levels" = "All Education Levels",
+                              "Less than 9th Grade" = education_choices[3],
+                              "9th to 12 Grade (No Diploma)" = 
+                                education_choices[4],
+                              "High School Graduate\n(includes equivalency)" = 
+                                education_choices[5],
+                              "Some College, No Degree" = education_choices[6],
+                              "Associate Degree" = education_choices[7],
+                              "Bachelor's Degree" = education_choices[9],
+                              "Master's Degree" = education_choices[10],
+                              "Professional Degree" = education_choices[11],
+                              "Doctorate Degree" = education_choices[12])
+
 year_choices <- dataframe_hinc |>
   pull(year) |>
   unique() |>
@@ -33,10 +48,10 @@ ui <- fluidPage(
       sidebarPanel(
         selectInput (inputId = "selected_degree",
                     label = "Select Educational Degree(s):",
-                    choices = degree_choices,
+                    choices = education_choices_labels,
                     multiple = TRUE,
                     selectize = TRUE,
-                    selected = degree_choices), 
+                    selected = education_choices_labels), 
         
         # Dropdown for selecting a single year
         selectInput(inputId = "selected_year",
