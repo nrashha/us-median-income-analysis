@@ -87,7 +87,27 @@ ui <- fluidPage(
   navbarPage(
     "Select a Tab:",
     
-    # Tab 1: Median vs. Mean Household Income (MARIA)
+    # Tab 1 (INTRODUCTION PAGE): Maria 
+    tabPanel(
+      title = "Introduction",
+      h1("Description"),
+      p("On this app, you will find tabs which explore whether there is any association 
+        between the income and education level of household owners in the United States.
+        Through interactive visualizations, you can explore how 
+        different levels of educational attainment (from high school dropouts to
+        professional holders) correlate with household income levels.
+        The app presents demographic data, trends
+        to help understand how education might influence earning potential 
+        across American households."),
+      h1("The Dataset"),
+      p(""),
+      h1("Authors"),
+      p("Deshan DeMel, Maria Khan, Nahian Rassha"),
+      
+    ),
+    
+    
+    # Tab 2: Median vs. Mean Household Income (MARIA)
     tabPanel(
       title = "Household Income Comparison (2012-2023)",
       # Learned about helpText from:
@@ -125,7 +145,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 2: Education (DESHAN)
+    # Tab 3: Education (DESHAN)
     tabPanel(
       title = "Count of Householders by Education Level (2012-2023)",
       # Sidebar panel with drop-down menu of education levels
@@ -143,7 +163,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 3: Median Income by Educational Degree (Rashha)
+    # Tab 4: Median Income by Educational Degree (Rashha)
     tabPanel(
       title = "Median Income of Householder by Educational Degree (2012-2023)",
       sidebarLayout(
@@ -205,7 +225,7 @@ ui <- fluidPage(
 server <- function(input, output){
   
   
-  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
+  # TAB 2: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
   # reactive filtering based on button input
   filtered_data <- reactive({
     # Filter for only both mean and median income types
@@ -294,7 +314,7 @@ server <- function(input, output){
     })
   
 
-  # TAB 2: EDUCATION (DESHAN)
+  # TAB 3: EDUCATION (DESHAN)
   output$education_level_lineplot <- renderPlotly({
     # Pulling respective label for variable using a dictionary
     y_label <-
@@ -345,7 +365,7 @@ server <- function(input, output){
       tooltip = c("x", "y", "group"))
   })
 
-  # TAB 3: Median Income by Degree (Rashha) 
+  # TAB 4: Median Income by Degree (Rashha) 
   reactive_data <- reactive({
     if (input$show_all_years && input$show_all_degrees) {
       # Show data for all years and all degrees (defined in degree choices)
