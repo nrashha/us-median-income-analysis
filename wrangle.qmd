@@ -108,7 +108,7 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                           range = "AR10:AU11")) |>
     drop_na() |>
     clean_names() |>
-    mutate(year =  as.numeric(str_extract("hinc2023", "\\d{4}"))) |>
+    mutate(year = str_extract("hinc2023", "\\d{4}")) |>
     rename(median_income = value_dol_1, 
            mean_income = value_dol_3) |>
     relocate(year, .before = total) |>
@@ -150,7 +150,7 @@ for (i in hinc_sheet_names) {
     drop_na() |>
     clean_names() |>
     # Extract year only
-    mutate(year =  as.numeric(str_extract(i, "\\d{4}"))) |>
+    mutate(year = str_extract(i, "\\d{4}")) |>
     rename(median_income = value_dol_1) |>
     rename(mean_income = value_dol_3) |>
     bind_rows(
