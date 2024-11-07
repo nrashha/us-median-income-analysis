@@ -24,7 +24,9 @@ load("data/summary_wide.RData")
 # Load LONG version of median and mean household income data
 load("data/summary_long.RData")
 
+# Load cleaned yearwise median income and educational degree data
 
+load("data/income_degree.RData")
 
 # =============================================================================
 # Creating global variables for button options
@@ -49,35 +51,9 @@ education_choices_labels <- c("All Education Levels" = "All Education Levels",
 
 # For Tab 3
 
-# renaming the characteristics to have better labels for our plot 
-
-dataframe_hinc_1 <- dataframe_hinc |>
-  mutate(characteristic = recode(characteristic,
-                                 "....Total, 25 years and over" = "Total",
-                                 "Less than 9th grade" = "<9th Grade",
-                                 "9th to 12th grade, no diploma" = "9-12th (No Diploma)",
-                                 "High school graduate (includes equivalency)" = "High School Graduate",
-                                 "Some college, no degree" = "Some College (No Degree)",
-                                 "Associate degree" = "Associate Degree",
-                                 "Bachelor's degree or more" = "Bachelor's Degree or More",
-                                 "..Bachelor's degree" = "Bachelor's Degree",
-                                 "..Master's degree" = "Master's Degree",
-                                 "..Professional degree" = "Professional Degree",
-                                 "..Doctorate degree" = "Doctorate Degree"),
-         characteristic = factor(characteristic, levels = c(
-           "Total", "<9th Grade", "9-12th (No Diploma)", 
-           "High School Graduate", "Some College (No Degree)", 
-           "Associate Degree", "Bachelor's Degree or More", 
-           "Bachelor's Degree", "Master's Degree", 
-           "Professional Degree", "Doctorate Degree"
-         ))
-  )
-
 # Define degree choices and available years
 
 degree_choices <- dataframe_hinc_1 |>
-  filter(!characteristic %in% c("All Households", "All households", "Total", 
-                                "Bachelor's Degree or More", NA)) |>
   pull(characteristic) |>
   unique()
 
@@ -171,25 +147,39 @@ ui <- fluidPage(
     
     # Tab 3: Median Income by Educational Degree (Rashha)
     tabPanel(
-      title = "Median Income of Householder by Educational Degree",
+      title = "Median Income of Householder by Educational Degree (2012-2023)",
       sidebarLayout(
         sidebarPanel(
-          selectInput (inputId = "selected_degree",
-                       label = "Select Educational Degree(s):",
-                       choices = degree_choices,
-                       multiple = TRUE,
-                       selectize = TRUE,
-                       selected = degree_choices), 
+          # Dropdown for selecting specific educational degrees, visible only if Show All Degrees is unchecked
+          conditionalPanel(
+            condition = "!input.show_all_degrees",
+            selectInput(inputId = "selected_degree",
+                        label = "Select Educational Degree(s):",
+                        choices = degree_choices,
+                        multiple = TRUE,
+                        selectize = TRUE, 
+                        selected = c("<9th Grade", "High School Graduate", "Bachelor's Degree", "Master's Degree"))
+          ),
+          checkboxInput(inputId = "show_all_degrees", label = "Show All Degrees", value = FALSE),
+          helpText("Please choose any educational degrees you would like to explore from the above drop-down menu."),
           
-          # Dropdown for selecting a single year
-          selectInput(inputId = "selected_year",
-                      label = "Select Year:",
-                      choices = year_choices,
-                      selected = 2023),
+          
+          # Dropdown for selecting a single year, visible only if Show All Years is unchecked
+          conditionalPanel(
+            condition = "!input.show_all_years",
+            selectInput(inputId = "selected_year",
+                        label = "Select Year:",
+                        choices = year_choices,
+                        selected = 2023)
+          ),
+          
+          checkboxInput(inputId = "show_all_years", label = "Show All Years", value = FALSE),
+          helpText("Please choose the years you would like to explore the data for from the above drop-down menu."),
+          
           width = 3,
           
-          numericInput(inputId = "plot_width", label = "Plot Width (pixels):", value = 1050),
-          numericInput(inputId = "plot_height", label = "Plot Height (pixels):", value = 550)
+          sliderInput(inputId = "plot_width", label = "Plot Width (pixels):", min = 680, max = 1080, value = 1050),
+          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):", min = 400, max = 800, value = 550)
         ),
         
         mainPanel(
@@ -350,54 +340,106 @@ server <- function(input, output){
 
   # TAB 3: Median Income by Degree (Rashha) 
   reactive_data <- reactive({
-    dataframe_hinc_1 |>
-      filter(
-        year == input |> pluck("selected_year"),
-        characteristic %in% (input |> pluck("selected_degree"))
-      )
+    if (input$show_all_years && input$show_all_degrees) {
+      # Show data for all years and all degrees based on degree_choices
+      dataframe_hinc_1 |>
+        filter(characteristic %in% degree_choices)
+    } else if (input$show_all_years) {
+      # Show data for all years but only selected degrees
+      dataframe_hinc_1 |>
+        filter(characteristic %in% input$selected_degree)
+    } else if (input$show_all_degrees) {
+      # Show data for selected year and all degrees based on degree_choices
+      dataframe_hinc_1 |>
+        filter(year == input$selected_year, characteristic %in% degree_choices)
+    } else {
+      # Show data for selected year and selected degrees only
+      dataframe_hinc_1 |>
+        filter(
+          year == input$selected_year,
+          characteristic %in% input$selected_degree
+        )
+    }
   })
   
   output$dynamic_plot <- renderUI({
-    plotOutput("inc_plot", width = paste0(input$plot_width, "px"), height = paste0(input$plot_height, "px"))
+    if (is.null(input$plot_width) || input$plot_width < 690 || input$plot_width > 1080 ||
+        is.null(input$plot_height) || input$plot_height < 400 || input$plot_height > 800) {
+      # Display error message if outside the range or if fields are empty
+      div(
+        style = "color: red; font-weight: bold; font-size: 16px; margin-bottom: 10px;",
+        "Please select plot width within this range: 690-1080 pixels and height within 400-800 pixels.",
+        tags$br()  # Adds a line break for additional spacing
+      )
+    } else {
+      # Render the plot if dimensions are within range
+      plotOutput("inc_plot", width = paste0(input$plot_width, "px"), height = paste0(input$plot_height, "px"))
+    }
   })
   
   output$inc_plot <- renderPlot({
-    ggplot(reactive_data(), aes(x = characteristic, y = median_income, fill = characteristic)) +
-      geom_bar(stat = "identity") +
+    ggplot(reactive_data(), aes(x = characteristic, y = median_income, fill = if (input$show_all_years) as.factor(year) else characteristic)) +
+      geom_bar(stat = "identity", position = if (input$show_all_years) "dodge" else "stack") +
       labs(
-        title = paste("Median Income of Householder by Educational Degree in", 
-                      input |> 
-                        pluck("selected_year")),
+        title = if (input$show_all_years) "Median Income of Householder by Educational Degree (2012–2023)" 
+        else paste("Median Income of Householder by Educational Degree in", input$selected_year),
         x = "Educational Degree",
         y = "Median Income in USD",
-        fill = "Educational Degree"
+        fill = if (input$show_all_years) "Year" else "Educational Degree"
       ) +
+      scale_y_continuous(labels = scales::comma) + 
       theme_minimal() +
-      theme(plot.title = element_text(size = 20, face = "bold", hjust = 0.5, color = "#654321"),
-            axis.title.x = element_text(size = 15, face = "bold", margin = margin(t = 15)),
-            axis.title.y = element_text(size = 15, face = "bold", margin = margin(r = 18)),
-            axis.text.x = element_text(size = 13, angle = 45, hjust = 1),
-            axis.text.y = element_text(size = 12),
-            legend.title = element_text(size = 14, face = "bold", color = "#654321"),  
-            legend.text = element_text(size = 12, color = "#654321"),                    
-            legend.background = element_rect(fill = "white", color = "#654321"),           
-            legend.key = element_rect(fill = "white", color = NA)           
+      theme(
+        plot.title = element_text(size = 20, face = "bold", hjust = 0.5, color = "#654321"),
+        axis.title.x = element_text(size = 15, face = "bold", margin = margin(t = 15)),
+        axis.title.y = element_text(size = 15, face = "bold", margin = margin(r = 18)),
+        axis.text.x = element_text(size = 13, angle = 45, hjust = 1),
+        axis.text.y = element_text(size = 12),
+        legend.title = element_text(size = 14, face = "bold", color = "#654321"),  
+        legend.text = element_text(size = 12, color = "#654321"),                    
+        legend.background = element_rect(fill = "white", color = "#654321"),           
+        legend.key = element_rect(fill = "white", color = NA)
       )
   })
   
   output$income_table <- renderDataTable({
-    dataframe_hinc_1 |>
-      filter(
-        year == input$selected_year,
-        characteristic %in% (input |> pluck("selected_degree"))
-      ) |>
+    # Conditional filtering based on "Show All Years" and "Show All Degrees" checkboxes
+    filter_data <- if (input$show_all_years && input$show_all_degrees) {
+      # Show all years and all degrees based on degree_choices
+      dataframe_hinc_1 |>
+        filter(characteristic %in% degree_choices)
+    } else if (input$show_all_years) {
+      # Show all years but only selected degrees
+      dataframe_hinc_1 |>
+        filter(characteristic %in% input$selected_degree)
+    } else if (input$show_all_degrees) {
+      # Show selected year and all degrees within degree_choices
+      dataframe_hinc_1 |>
+        filter(year == input$selected_year, characteristic %in% degree_choices)
+    } else {
+      # Show selected year and selected degrees only
+      dataframe_hinc_1 |>
+        filter(
+          year == input$selected_year,
+          characteristic %in% input$selected_degree
+        )
+    }
+    
+    # Select and arrange columns for the DataTable
+    filter_data |>
       arrange(year, desc(median_income)) |>
-      select(Year = year, 'Degree of Householder' = characteristic, `Median Income, in Dollars` = median_income)
+      select(
+        Year = year, 
+        'Degree of Householder' = characteristic, 
+        `Median Income, in Dollars` = median_income
+      )
   }, options = list(
     pageLength = 5,  # Default number of entries to show
-    lengthMenu = c(5, 9, 18, 50, 100, "All")  # Dropdown options for number of entries
+    lengthMenu = c(5, 9, 18, 50, 100)  # Dropdown options for number of entries
   ))
+  
 }
+
 
 
 # =============================================================================
