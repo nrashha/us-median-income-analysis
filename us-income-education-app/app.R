@@ -152,8 +152,6 @@ ui <- fluidPage(
       title = "Median Income of Householder by Educational Degree (2012-2023)",
       sidebarLayout(
         sidebarPanel(
-          # Dropdown menu for selecting specific educational degrees (using a conditional panel)
-          # This option should only be visible only 'Show All Degrees' box  is unchecked
           conditionalPanel(
             condition = "!input.show_all_degrees",
             selectInput(inputId = "selected_degree",
@@ -164,33 +162,20 @@ ui <- fluidPage(
                         selected = c("<9th Grade", "High School Graduate", 
                                      "Bachelor's Degree", "Master's Degree"))
           ),
-          # Create a 'Show All Degrees' checkbox 
           checkboxInput(inputId = "show_all_degrees", label = "Show All Degrees", value = FALSE),
-          helpText("Please choose any educational degrees you would like to explore from the above 
-                   drop-down menu."),
-          
-          # Dropdown menu for selecting a single year's data 
-          # This option should be visible only if 'Show All Years' box is unchecked
           conditionalPanel(
             condition = "!input.show_all_years",
             selectInput(inputId = "selected_year",
                         label = "Select Year:",
                         choices = year_choices,
-                        selected = "2023")
+                        selected = "2022")
           ),
-          # Create a 'Show All Years' checkbox 
           checkboxInput(inputId = "show_all_years", label = "Show All Years", value = FALSE),
-          helpText("Please choose the years you would like to explore the data for from the above 
-                   drop-down menu."),
           
-          width = 3,
-          
-          # Create Sliders for customizing plot width and height
-          # Set max and min pixels for each to avoid plotting issues
-          sliderInput(inputId = "plot_width", label = "Plot Width (pixels):", 
-                      min = 680, max = 1080, value = 1050),
-          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):", 
-                      min = 400, max = 800, value = 550)
+          # Sliders for adjustable plot dimensions
+          sliderInput(inputId = "plot_width", label = "Plot Width (within %):", min = 50, max = 110, value = 110),
+          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):", min = 400, max = 800, value = 550),
+          width = 3
         ),
         
         mainPanel(
@@ -364,9 +349,7 @@ server <- function(input, output){
   })
   
   output$dynamic_plot <- renderUI({
-      # Render the plot using the custom ranges set from UI
-      plotOutput("inc_plot", width = paste0(input$plot_width, "px"), 
-                 height = paste0(input$plot_height, "px"))
+    plotOutput("inc_plot", width = paste0(input$plot_width, "%"), height = paste0(input$plot_height, "px"))
   })
   
   output$inc_plot <- renderPlot({
@@ -380,10 +363,22 @@ server <- function(input, output){
         y = "Median Income in USD",
         fill = if (input$show_all_years) "Year" else "Educational Degree"
       ) +
+      {if (!input$show_all_years) scale_fill_manual(values = c(
+        "<9th Grade" = "#F8766D",
+        "9-12th (No Diploma)" = "#D29200",
+        "High School Graduate" = "#93AA01",
+        "Some College (No Degree)" = "#00BA39",
+        "Associate Degree" = "#07C2A0",
+        "Bachelor's Degree" = "#02B9E3",
+        "Master's Degree" = "#609CFF",
+        "Professional Degree" = "#DB73FB",
+        "Doctorate Degree" = "#FF61C3"
+      ))} +
       scale_y_continuous(labels = scales::comma) + 
       theme_minimal() +
       theme(
-        plot.title = element_text(size = 20, face = "bold", hjust = 0.5, color = "#654321"),
+        #comment here for rel()
+        plot.title = element_text(size = rel(1.6), face = "bold", hjust = 0.5, color = "#654321"),
         axis.title.x = element_text(size = 15, face = "bold", margin = margin(t = 15)),
         axis.title.y = element_text(size = 15, face = "bold", margin = margin(r = 18)),
         axis.text.x = element_text(size = 13, angle = 45, hjust = 1),
@@ -397,19 +392,15 @@ server <- function(input, output){
   
   output$income_table <- renderDataTable({
     filter_data <- if (input$show_all_years && input$show_all_degrees) {
-      # Show data for all years and all degrees (defined in degree choices)
       dataframe_hinc |>
         filter(characteristic %in% degree_choices)
     } else if (input$show_all_years) {
-      # Show data for all years and selected degrees
       dataframe_hinc |>
         filter(characteristic %in% input$selected_degree)
     } else if (input$show_all_degrees) {
-      # Show data for selected year and all degrees (defined in degree choices)
       dataframe_hinc |>
         filter(year == input$selected_year, characteristic %in% degree_choices)
     } else {
-      # Show data selected year and selected degrees 
       dataframe_hinc |>
         filter(
           year == input$selected_year,
@@ -417,7 +408,6 @@ server <- function(input, output){
         )
     }
     
-    # Select and arrange columns for the table in descending order for median income
     filter_data |>
       arrange(year, desc(median_income)) |>
       select(
@@ -426,12 +416,9 @@ server <- function(input, output){
         `Median Income, in Dollars` = median_income
       )
   }, options = list(
-    # Default number of entries to be displayed should be 5
-    pageLength = 5,  
-    # Specify options for number of entries to be displayed
-    lengthMenu = c(5, 9, 18, 50, 100)  
+    pageLength = 5,
+    lengthMenu = c(5, 9, 18, 50, 100)
   ))
-  
 }
 
 
