@@ -102,7 +102,7 @@ ui <- fluidPage(
       h1("The Dataset"),
       p(""),
       h1("Authors"),
-      p("Deshan DeMel, Maria Khan, Nahian Rassha"),
+      p("Deshan DeMel, Maria Khan, Nahian Rashha"),
       
     ),
     
