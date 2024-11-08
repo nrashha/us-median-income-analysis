@@ -72,19 +72,47 @@ ui <- fluidPage(
     tabPanel(
       title = "Introduction",
       h1("Description"),
-      p("On this app, you will find tabs which explore whether there is any association 
-        between the income and education level of household owners in the United States.
-        Through interactive visualizations, you can explore how 
-        different levels of educational attainment (from high school dropouts to
-        professional holders) correlate with household income levels.
-        The app presents demographic data, trends
-        to help understand how education might influence earning potential 
-        across American households."),
+      p("On this app, you will find tabs which explore whether there
+       is any association between the income and education level of household 
+       owners in the United States. Through interactive visualizations, you can
+       explore how different levels of educational attainment (from high school
+       dropouts to professional holders) correlate with household income levels.
+       The app presents demographic data, trends to help understand how 
+       education might influence earning potential across American households.
+      "),
       h1("The Dataset"),
-      p("The Current Population Survey (CPS) is a monthly survey of U.S. households
-        which tracks many features of the househould and householder. The householder
-        is an adult reference point of the household (not necessarily the 'head' of the 
-        household)."),
+      p("The Current Population Survey (CPS) is a monthly survey of U.S.
+        households which tracks many features of the househould and householder.
+        The householder is an adult reference point of the household 
+        (not necessarily the 'head' of the household).
+        "), 
+      p(
+        "Education level refers to the highest level of education that
+        an individual has completed, which is distinct from the level of
+        schooling that an individual is attending. Our dataset categorizes the
+        educational level of household owners into 9 categories, which are
+        as follows:"), 
+      tags$ul(
+        tags$li(strong("<9th Grade:")," Individuals who have not completed any 
+                formal education beyond elementary school"),
+        tags$li(strong("9-12th (No Diploma):")," Individuals who attended 
+                high school but did not graduate."),
+        tags$li(strong("High School Graduate:") ," Individuals who have completed high 
+                school and received a diploma."),
+        tags$li(strong("Some College (No Degree):") ,"Individuals who have attended 
+                college but did not earn a degree."),
+        tags$li(strong("Associate Degree:"), " Individuals who have completed a two-year 
+                degree program at a community college or technical school."),
+        tags$li(strong("Bachelor's Degree:"), " Individuals who have completed a four-year
+                undergraduate degree program."),
+        tags$li(strong("Master's Degree:")," Individuals who have completed a graduate
+                program beyond a bachelor's degree."),
+        tags$li(strong("Professional Degree:"), " Individuals who have earned degrees in
+                specific professions, such as law or medicine"),
+        tags$li(strong("Doctorate Degree:"),  " Individuals who have completed the highest
+                level of academic degree, typically requiring original research")
+      ),
+      
       h1("Authors"),
       p("Deshan DeMel, Maria Khan, Nahian Rashha"),
       
