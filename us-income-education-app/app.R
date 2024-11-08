@@ -86,7 +86,7 @@ ui <- fluidPage(
         is an adult reference point of the household (not necessarily the 'head' of the 
         household)."),
       h1("Authors"),
-      p("Deshan DeMel, Maria Khan, Nahian Rassha"),
+      p("Deshan DeMel, Maria Khan, Nahian Rashha"),
       
     ),
     
