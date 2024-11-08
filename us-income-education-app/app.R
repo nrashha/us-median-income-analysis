@@ -47,7 +47,7 @@ year_choices <- dataframe_hinc |>
   sort()
 
 # Used to identify unique education levels
-education_choices <- degree_choices
+education_choices <- c("All Education Levels", levels(degree_choices))
 
 # =============================================================================
 # User interface
@@ -81,7 +81,10 @@ ui <- fluidPage(
         to help understand how education might influence earning potential 
         across American households."),
       h1("The Dataset"),
-      p(""),
+      p("The Current Population Survey (CPS) is a monthly survey of U.S. households
+        which tracks many features of the househould and householder. The householder
+        is an adult reference point of the household (not necessarily the 'head' of the 
+        household)."),
       h1("Authors"),
       p("Deshan DeMel, Maria Khan, Nahian Rassha"),
       
@@ -144,7 +147,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 4: Median Income by Educational Degree (Rashha)
+    # Tab 4: Median Income by Educational Degree (RASHHA)
     tabPanel(
       title = "Median Income of Householder by Educational Degree (2012-2023)",
       sidebarLayout(
@@ -173,7 +176,7 @@ ui <- fluidPage(
             selectInput(inputId = "selected_year",
                         label = "Select Year:",
                         choices = year_choices,
-                        selected = "2022")
+                        selected = "2023")
           ),
           # Create a 'Show All Years' checkbox 
           checkboxInput(inputId = "show_all_years", label = "Show All Years", value = FALSE),
@@ -310,8 +313,6 @@ server <- function(input, output){
             color = Characteristic)) +
           geom_line() +
           geom_point() +
-          #' Manually colored by characteristic as dynamic implementation via
-          #' color_label similar to y_label is not compatible with shinyApp.
           {if (input$education != "All Education Levels")
             scale_color_manual(
               values = c("<9th Grade" = "#DB73FB",
@@ -333,7 +334,7 @@ server <- function(input, output){
                 axis.title.x = element_text(size = 10, face = "bold"),
                 axis.title.y = element_text(size = 10, face = "bold"),
                 # Added a lot of header margin due to clipping of text with plot
-                plot.margin = margin(55, 15, 15, 15)) +
+                plot.margin = margin(35, 15, 15, 15)) +
           guides(color = FALSE, group = FALSE),
         tooltip = c("year", "percentage", "characteristic"))
   })
