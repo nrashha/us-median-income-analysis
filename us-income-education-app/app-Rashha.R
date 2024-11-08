@@ -103,6 +103,17 @@ server <- function(input, output) {
         y = "Median Income in USD",
         fill = if (input$show_all_years) "Year" else "Educational Degree"
       ) +
+      {if (!input$show_all_years) scale_fill_manual(values = c(
+        "<9th Grade" = "#F8766D",
+        "9-12th (No Diploma)" = "#D29200",
+        "High School Graduate" = "#93AA01",
+        "Some College (No Degree)" = "#00BA39",
+        "Associate Degree" = "#07C2A0",
+        "Bachelor's Degree" = "#02B9E3",
+        "Master's Degree" = "#609CFF",
+        "Professional Degree" = "#DB73FB",
+        "Doctorate Degree" = "#FF61C3"
+      ))} +
       scale_y_continuous(labels = scales::comma) + 
       theme_minimal() +
       theme(
