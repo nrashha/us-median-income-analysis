@@ -29,7 +29,7 @@ load("data/summary_long.RData")
 # Creating global variables for button options
 # =============================================================================
 
-# Used for Median vs. Mean tab
+# Used for Median vs. Mean Tab 2
 income_type_values <- c(
   "Median Household Income" = "median",
   "Mean Household Income" = "mean",
@@ -61,7 +61,8 @@ ui <- fluidPage(
   # Database citation
   p(tags$div(
     HTML(paste("Data is sourced by ",
-               tags$a(href = "https://www.census.gov/programs-surveys/cps.html", "U.S. Census Bureau"),
+               tags$a(href = "https://www.census.gov/programs-surveys/cps.html",
+                      "U.S. Census Bureau"),
                sep = ""))
   )),
   
@@ -72,6 +73,7 @@ ui <- fluidPage(
     tabPanel(
       title = "Introduction",
       h1("Description"),
+      
       p("On this app, you will find tabs which explore whether there
        is any association between the income and education level of household 
        owners in the United States. Through interactive visualizations, you can
@@ -80,6 +82,7 @@ ui <- fluidPage(
        The app presents demographic data, trends to help understand how 
        education might influence earning potential across American households.
       "),
+      
       h1("The Dataset"),
       p("The Current Population Survey (CPS) is a monthly survey of U.S.
         households which tracks many features of the househould and householder.
@@ -92,25 +95,29 @@ ui <- fluidPage(
         schooling that an individual is attending. Our dataset categorizes the
         educational level of household owners into 9 categories, which are
         as follows:"), 
+      
+      # List of educational levels
       tags$ul(
         tags$li(strong("<9th Grade:")," Individuals who have not completed any 
                 formal education beyond elementary school"),
         tags$li(strong("9-12th (No Diploma):")," Individuals who attended 
                 high school but did not graduate."),
-        tags$li(strong("High School Graduate:") ," Individuals who have completed high 
-                school and received a diploma."),
-        tags$li(strong("Some College (No Degree):") ,"Individuals who have attended 
-                college but did not earn a degree."),
-        tags$li(strong("Associate Degree:"), " Individuals who have completed a two-year 
-                degree program at a community college or technical school."),
-        tags$li(strong("Bachelor's Degree:"), " Individuals who have completed a four-year
-                undergraduate degree program."),
-        tags$li(strong("Master's Degree:")," Individuals who have completed a graduate
-                program beyond a bachelor's degree."),
-        tags$li(strong("Professional Degree:"), " Individuals who have earned degrees in
-                specific professions, such as law or medicine"),
-        tags$li(strong("Doctorate Degree:"),  " Individuals who have completed the highest
-                level of academic degree, typically requiring original research")
+        tags$li(strong("High School Graduate:") ," Individuals who have 
+          completed high school and received a diploma."),
+        tags$li(strong("Some College (No Degree):") ,"Individuals who have
+          attended college but did not earn a degree."),
+        tags$li(strong("Associate Degree:"), " Individuals who have completed 
+          a two-year degree program at a community college or technical school
+                ."),
+        tags$li(strong("Bachelor's Degree:"), " Individuals who have completed
+          a four-year undergraduate degree program."),
+        tags$li(strong("Master's Degree:")," Individuals who have completed a
+          graduate program beyond a bachelor's degree."),
+        tags$li(strong("Professional Degree:"), " Individuals who have earned
+          degrees in specific professions, such as law or medicine"),
+        tags$li(strong("Doctorate Degree:"),  " Individuals who have completed 
+          the highest level of academic degree, typically requiring original
+                research")
       ),
       
       h1("Authors"),
@@ -190,7 +197,8 @@ ui <- fluidPage(
                         selected = c("<9th Grade", "High School Graduate", 
                                      "Bachelor's Degree", "Master's Degree"))
           ),
-          checkboxInput(inputId = "show_all_degrees", label = "Show All Degrees", value = FALSE),
+          checkboxInput(inputId = "show_all_degrees", label = "Show All Degrees",
+                        value = FALSE),
           conditionalPanel(
             condition = "!input.show_all_years",
             selectInput(inputId = "selected_year",
@@ -198,11 +206,14 @@ ui <- fluidPage(
                         choices = year_choices,
                         selected = "2022")
           ),
-          checkboxInput(inputId = "show_all_years", label = "Show All Years", value = FALSE),
+          checkboxInput(inputId = "show_all_years", label = "Show All Years",
+                        value = FALSE),
           
           # Sliders for adjustable plot dimensions
-          sliderInput(inputId = "plot_width", label = "Plot Width (within %):", min = 50, max = 110, value = 110),
-          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):", min = 400, max = 800, value = 550),
+          sliderInput(inputId = "plot_width", label = "Plot Width (within %):",
+                      min = 50, max = 110, value = 110),
+          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):",
+                      min = 400, max = 800, value = 550),
           width = 3
         ),
         
@@ -223,7 +234,8 @@ server <- function(input, output){
   
   
   # TAB 2: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
-  # reactive filtering based on button input
+  
+  # reactive data filtering based on button input
   filtered_data <- reactive({
     # Filter for only both mean and median income types
     data <- summary2 |> 
