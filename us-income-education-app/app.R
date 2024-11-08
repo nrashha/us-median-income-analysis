@@ -24,31 +24,10 @@ load("data/summary_wide.RData")
 # Load LONG version of median and mean household income data
 load("data/summary_long.RData")
 
-# Load cleaned yearwise median income and educational degree data
-
-load("data/income_degree.RData")
 
 # =============================================================================
 # Creating global variables for button options
 # =============================================================================
-
-# Used to identify unique education levels
-education_choices <- unique(dataframe_hinc$characteristic)
-
-# Dictionary of user friendly labels for each education level
-education_choices_labels <- c("All Education Levels" = "All Education Levels",
-                              "Less than 9th Grade" = education_choices[3],
-                              "9th to 12 Grade (No Diploma)" = 
-                                education_choices[4],
-                              "High School Graduate\n(includes equivalency)" = 
-                                education_choices[5],
-                              "Some College, No Degree" = education_choices[6],
-                              "Associate Degree" = education_choices[7],
-                              "Bachelor's Degree" = education_choices[9],
-                              "Master's Degree" = education_choices[10],
-                              "Professional Degree" = education_choices[11],
-                              "Doctorate Degree" = education_choices[12])
-
 
 # Used for Median vs. Mean tab
 income_type_values <- c(
@@ -58,15 +37,17 @@ income_type_values <- c(
 )
 
 # Define degree choices and year choices for Tab 3
-
-degree_choices <- dataframe_hinc_1 |>
+degree_choices <- dataframe_hinc |>
   pull(characteristic) |>
   unique()
 
-year_choices <- dataframe_hinc_1 |>
+year_choices <- dataframe_hinc |>
   pull(year) |>
   unique() |>
   sort()
+
+# Used to identify unique education levels
+education_choices <- degree_choices
 
 # =============================================================================
 # User interface
@@ -121,8 +102,8 @@ ui <- fluidPage(
             choices = income_type_values,
             selected = "both"
           ),
-          helpText("Tip: Use the brush tool to select and highlight specific points on the plot. 
-               The table below will display data for the selected range."),
+          helpText("Tip: Select and highlight specific points on the plot to 
+               display data for the selected range in a table below."),
           width = 3
         ),
         
@@ -154,7 +135,7 @@ ui <- fluidPage(
           selectInput(inputId = "education",
                       label = "Education Level of Householder Count over 
                                  Time",
-                      choices = education_choices_labels),
+                      choices = education_choices),
           helpText("Tip: Hover over any point to check the year, # of 
                    householders of that education level, and education leve"),
           width = 3
@@ -192,7 +173,7 @@ ui <- fluidPage(
             selectInput(inputId = "selected_year",
                         label = "Select Year:",
                         choices = year_choices,
-                        selected = 2023)
+                        selected = "2022")
           ),
           # Create a 'Show All Years' checkbox 
           checkboxInput(inputId = "show_all_years", label = "Show All Years", value = FALSE),
@@ -316,72 +297,64 @@ server <- function(input, output){
 
   # TAB 3: EDUCATION (DESHAN)
   output$education_level_lineplot <- renderPlotly({
-    # Pulling respective label for variable using a dictionary
-    y_label <-
-      names(education_choices_labels)[education_choices_labels == input$education]
-    
-    # Split "All Education Levels" from individual Education Levels
-    ggplotly(ggplot({if (input$education != "All Education Levels")
-      dataframe_hinc |> filter(characteristic == input$education)
-      else dataframe_hinc |>
-        filter(!characteristic %in% c("All households",
-                                     "....Total, 25 years and over",
-                                     "All Households",
-                                     "Bachelor's degree or more"))} |>
-        # Renamed to have user friendly tooltips upon mouse hovering over plot
-        rename("Year" = "year",
-               "Total" = "total",
-               "Characteristic" = "characteristic"),
-      aes(x = Year, 
-          y = Total,
-          group = Characteristic,
-          color = Characteristic
-      )) +
-        geom_line() + 
-        geom_point() +
-        scale_x_continuous(breaks = breaks_pretty()) +
-        {if (input$education != "All Education Levels")
-          scale_color_manual(
-            values = c("Less than 9th grade" = "#DB73FB", 
-                       "9th to 12th grade, no diploma" = "#07C2A0", 
-                       "High school graduate (includes equivalency)" = "#609CFF",
-                       "Associate degree" = "#FF61C3", 
-                       "Some college, no degree" = "#02B9E3",
-                       "..Bachelor's degree" = "#F8766D", 
-                       "..Master's degree" = "#93AA01", 
-                       "..Professional degree" = "#00BA39", 
-                       "..Doctorate degree" = "#D29200")
-          )} +
-        labs(y = str_glue("Count of {y_label}"),
-             x = "Year",
-             title = str_glue("Count of {y_label}\nHouseholders from 2012 to 2023")) +
-        theme_classic() +
-        theme(plot.title = element_text(hjust = 0.5, size = 12),
-              axis.title.x = element_text(size = 10),
-              axis.title.y = element_text(size = 10),
-              # Added a lot of header margin due to clipping of text with plot
-              plot.margin = margin(40, 15, 15, 15)) +
-        guides(color = FALSE, group = FALSE),
-      tooltip = c("x", "y", "group"))
+      ggplotly(ggplot({if (input$education != "All Education Levels")
+        dataframe_hinc |>
+          filter(characteristic == input$education) 
+        else dataframe_hinc} |>
+          rename("Year" = "year",
+                 "Percentage" = "percentage",
+                 "Characteristic" = "characteristic"),
+        aes(x = Year,
+            y = Percentage,
+            group = Characteristic,
+            color = Characteristic)) +
+          geom_line() +
+          geom_point() +
+          #' Manually colored by characteristic as dynamic implementation via
+          #' color_label similar to y_label is not compatible with shinyApp.
+          {if (input$education != "All Education Levels")
+            scale_color_manual(
+              values = c("<9th Grade" = "#DB73FB",
+                         "9-12th (No Diploma)" = "#07C2A0",
+                         "High School Graduate" = "#609CFF",
+                         "Associate Degree" = "#FF61C3",
+                         "Some College (No Degree)" = "#02B9E3",
+                         "Bachelor's Degree" = "#F8766D",
+                         "Master's Degree" = "#93AA01",
+                         "Professional Degree" = "#00BA39",
+                         "Doctorate Degree" = "#D29200")
+            )} +
+          labs(y = str_glue("Percentage of {input$education}"),
+               x = "Year",
+               title = str_glue("Percentage of {input$education} Educated\nHouseholders from 2012 to 2023")) +
+          theme_classic() +
+          theme(text = element_text(size = 10),
+                plot.title = element_text(hjust = 0.5, size = 15),
+                axis.title.x = element_text(size = 10, face = "bold"),
+                axis.title.y = element_text(size = 10, face = "bold"),
+                # Added a lot of header margin due to clipping of text with plot
+                plot.margin = margin(55, 15, 15, 15)) +
+          guides(color = FALSE, group = FALSE),
+        tooltip = c("year", "percentage", "characteristic"))
   })
 
   # TAB 4: Median Income by Degree (Rashha) 
   reactive_data <- reactive({
     if (input$show_all_years && input$show_all_degrees) {
       # Show data for all years and all degrees (defined in degree choices)
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(characteristic %in% degree_choices)
     } else if (input$show_all_years) {
       # Show data for all years and selected degrees
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(characteristic %in% input$selected_degree)
     } else if (input$show_all_degrees) {
       # Show data for selected year and all degrees (defined in degree choices)
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(year == input$selected_year, characteristic %in% degree_choices)
     } else {
       # Show data for selected year and selected degrees 
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(
           year == input$selected_year,
           characteristic %in% input$selected_degree
@@ -424,19 +397,19 @@ server <- function(input, output){
   output$income_table <- renderDataTable({
     filter_data <- if (input$show_all_years && input$show_all_degrees) {
       # Show data for all years and all degrees (defined in degree choices)
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(characteristic %in% degree_choices)
     } else if (input$show_all_years) {
       # Show data for all years and selected degrees
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(characteristic %in% input$selected_degree)
     } else if (input$show_all_degrees) {
       # Show data for selected year and all degrees (defined in degree choices)
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(year == input$selected_year, characteristic %in% degree_choices)
     } else {
       # Show data selected year and selected degrees 
-      dataframe_hinc_1 |>
+      dataframe_hinc |>
         filter(
           year == input$selected_year,
           characteristic %in% input$selected_degree

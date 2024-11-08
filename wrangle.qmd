@@ -82,19 +82,6 @@ hinc_sheet_names <- c("hinc2022", "hinc2021", "hinc2020",
                       "hinc2016", "hinc2015", "hinc2014", 
                       "hinc2013", "hinc2012")
 
-# Vector of Characteristic names of Educational Attainment of Householder
-characteristic <-  c(NA, "....Total, 25 years and over",
-                     "Less than 9th grade", 
-                     "9th to 12th grade, no diploma",
-                     "High school graduate (includes equivalency)",
-                     "Some college, no degree", 
-                     "Associate degree", 
-                     "Bachelor's degree or more", 
-                     "..Bachelor's degree", 
-                     "..Master's degree", 
-                     "..Professional degree", 
-                     "..Doctorate degree")
-
 
 # Data sourced from https://www.census.gov/en.html HINC-01 data tabbed by year.
 
@@ -102,33 +89,26 @@ characteristic <-  c(NA, "....Total, 25 years and over",
 #' like named columns to `bind_rows()` in the following for loop.
 dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
                           sheet = "hinc2023",
-                          range = "A9:AQ11"))|>
+                          range = "A9:B11")|>
     cross_join(read_excel("raw-data/hinc.xlsx", 
-                          sheet = "hinc2023", 
+                          sheet = "hinc2023",
                           range = "AR10:AU11")) |>
     drop_na() |>
     clean_names() |>
-    mutate(year = str_extract("hinc2023", "\\d{4}")) |>
-    rename(median_income = value_dol_1, 
+    rename(median_income = value_dol_1,
            mean_income = value_dol_3) |>
-    relocate(year, .before = total) |>
-  bind_rows(
-        bind_cols(characteristic,
-                  read_excel("raw-data/hinc.xlsx",
-                             sheet = "hinc2023",
-                             range = "B96:AQ108")) |>
-          full_join(bind_cols(characteristic,
-                              read_excel("raw-data/hinc.xlsx",
-                                         sheet = "hinc2023", 
-                                         range = "AR96:AU108"))) |>
-  
-          drop_na() |>
-          clean_names() |>
-          rename(standard_median_error = x3,
-                 standard_mean_error = x5) |>
-          mutate(median_income = as.numeric(median_income),
-                 mean_income = as.numeric(mean_income),
-                 year = 2023))
+    bind_rows(cbind(read_excel("raw-data/hinc.xlsx",
+                               sheet = "hinc2023",
+                               range = "A96:B108"),
+                    read_excel("raw-data/hinc.xlsx",
+                               sheet = "hinc2023", 
+                               range = "AR96:AU108")) |>
+                drop_na() |>
+                clean_names() |>
+                mutate(median_income = as.numeric(median_income),
+                       mean_income = as.numeric(mean_income))) |>
+    mutate(year = str_extract("hinc2023", "\\d{4}")) |>
+    select(characteristic, year, total, median_income, mean_income))
 
 
 #' Hinc data was shifted such that All Races labels were in rows 9-10, All household
@@ -143,33 +123,28 @@ dataframe_hinc <- tibble(read_excel("raw-data/hinc.xlsx",
 for (i in hinc_sheet_names) {
   temp_hinc <- read_excel("raw-data/hinc.xlsx",
                           sheet = i,
-                          range = "A9:AQ11")|>
+                          range = "A9:B11")|>
     cross_join(read_excel("raw-data/hinc.xlsx", 
                           sheet = i,
                           range = "AR10:AU11")) |>
     drop_na() |>
     clean_names() |>
-    # Extract year only
+    rename(median_income = value_dol_1,
+           mean_income = value_dol_3) |>
+    #' Learnt to use `cbind()` to combine tibbles horizontally from source:
+    #' https://stackoverflow.com/questions/59637227 
+    bind_rows(cbind(read_excel("raw-data/hinc.xlsx",
+                               sheet = i,
+                               range = "A96:B108"),
+                    read_excel("raw-data/hinc.xlsx",
+                               sheet = i, 
+                               range = "AR96:AU108")) |>
+                drop_na() |>
+                clean_names() |>
+                mutate(median_income = as.numeric(median_income),
+                       mean_income = as.numeric(mean_income))) |>
     mutate(year = str_extract(i, "\\d{4}")) |>
-    rename(median_income = value_dol_1) |>
-    rename(mean_income = value_dol_3) |>
-    bind_rows(
-      bind_cols(tibble(characteristic),
-                read_excel("raw-data/hinc.xlsx",
-                           sheet = i,
-                           range = "B96:AQ108")) |>
-        full_join(bind_cols(tibble(characteristic),
-                            read_excel("raw-data/hinc.xlsx",
-                                       sheet = i, 
-                                       range = "AR96:AU108"))) |>
-        drop_na() |>
-        clean_names() |>
-        rename(standard_median_error = x3) |>
-        rename(standard_mean_error = x5) |>
-        mutate(median_income = as.numeric(median_income),
-               mean_income = as.numeric(mean_income),
-               year = as.numeric(str_extract(i, "\\d{4}"))))
-
+    select(characteristic, year, total, median_income, mean_income)
    dataframe_hinc <- bind_rows(dataframe_hinc, temp_hinc)
 }
 
@@ -193,7 +168,7 @@ summary_stats <- dataframe_hinc |>
   # Reference: https://dplyr.tidyverse.org/reference/lead-lag.html
    mutate(
     change_median_income = median_inc - lag(median_inc),
-    change_mean_income = mean_inc - lag( mean_inc )
+    change_mean_income = mean_inc - lag(mean_inc)
   )
 
 
@@ -217,10 +192,11 @@ summary2 <- summary_stats |>
 
 ## Renaming and Reordering of Characteristic Variables by Rashha
 
-dataframe_hinc_1 <- dataframe_hinc |> 
-  select(year, characteristic, median_income) |>
-  filter(!characteristic %in% c("All households", "Total", 
-                                "Bachelor's Degree or More", NA)) |>
+dataframe_hinc <- dataframe_hinc |> 
+  select(year, characteristic, median_income, total) |>
+  filter(!characteristic %in% c("All households", "All Households", 
+                                "....Total, 25 years and over", 
+                                "Bachelor's degree or more")) |>
   mutate(characteristic = 
            recode(characteristic,
                   "Less than 9th grade" = "<9th Grade",
@@ -240,7 +216,14 @@ dataframe_hinc_1 <- dataframe_hinc |>
                              "Associate Degree", "Bachelor's Degree", 
                              "Master's Degree", "Professional Degree", 
                              "Doctorate Degree")
-                  ) 
-        )
+                  )
+        ) |>
+  # Deshan's contribution:
+  group_by(year) |>
+  summarise(
+    characteristic = characteristic,
+    median_income = median_income,
+    percentage = total/sum(total)
+  )
 ```
 
