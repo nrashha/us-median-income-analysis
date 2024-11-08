@@ -68,7 +68,27 @@ ui <- fluidPage(
   navbarPage(
     "Select a Tab:",
     
-    # Tab 1: Median vs. Mean Household Income (MARIA)
+    # Tab 1 (INTRODUCTION PAGE): Maria 
+    tabPanel(
+      title = "Introduction",
+      h1("Description"),
+      p("On this app, you will find tabs which explore whether there is any association 
+        between the income and education level of household owners in the United States.
+        Through interactive visualizations, you can explore how 
+        different levels of educational attainment (from high school dropouts to
+        professional holders) correlate with household income levels.
+        The app presents demographic data, trends
+        to help understand how education might influence earning potential 
+        across American households."),
+      h1("The Dataset"),
+      p(""),
+      h1("Authors"),
+      p("Deshan DeMel, Maria Khan, Nahian Rassha"),
+      
+    ),
+    
+    
+    # Tab 2: Median vs. Mean Household Income (MARIA)
     tabPanel(
       title = "Household Income Comparison (2012-2023)",
       # Learned about helpText from:
@@ -82,8 +102,8 @@ ui <- fluidPage(
             choices = income_type_values,
             selected = "both"
           ),
-          helpText("Tip: Use the brush tool to select and highlight specific points on the plot. 
-               The table below will display data for the selected range."),
+          helpText("Tip: Select and highlight specific points on the plot to 
+               display data for the selected range in a table below."),
           width = 3
         ),
         
@@ -106,7 +126,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 2: Education (DESHAN)
+    # Tab 3: Education (DESHAN)
     tabPanel(
       title = "Count of Householders by Education Level (2012-2023)",
       # Sidebar panel with drop-down menu of education levels
@@ -124,7 +144,7 @@ ui <- fluidPage(
       )
     ),
     
-    # Tab 3: Median Income by Educational Degree (Rashha)
+    # Tab 4: Median Income by Educational Degree (Rashha)
     tabPanel(
       title = "Median Income of Householder by Educational Degree (2012-2023)",
       sidebarLayout(
@@ -138,11 +158,13 @@ ui <- fluidPage(
                         choices = degree_choices,
                         multiple = TRUE,
                         selectize = TRUE, 
-                        selected = c("<9th Grade", "High School Graduate", "Bachelor's Degree", "Master's Degree"))
+                        selected = c("<9th Grade", "High School Graduate", 
+                                     "Bachelor's Degree", "Master's Degree"))
           ),
           # Create a 'Show All Degrees' checkbox 
           checkboxInput(inputId = "show_all_degrees", label = "Show All Degrees", value = FALSE),
-          helpText("Please choose any educational degrees you would like to explore from the above drop-down menu."),
+          helpText("Please choose any educational degrees you would like to explore from the above 
+                   drop-down menu."),
           
           # Dropdown menu for selecting a single year's data 
           # This option should be visible only if 'Show All Years' box is unchecked
@@ -155,13 +177,17 @@ ui <- fluidPage(
           ),
           # Create a 'Show All Years' checkbox 
           checkboxInput(inputId = "show_all_years", label = "Show All Years", value = FALSE),
-          helpText("Please choose the years you would like to explore the data for from the above drop-down menu."),
+          helpText("Please choose the years you would like to explore the data for from the above 
+                   drop-down menu."),
           
           width = 3,
           
-          # Create Sliders for customizing plot width and height; set max and min pixels for each to avoid plotting issues
-          sliderInput(inputId = "plot_width", label = "Plot Width (pixels):", min = 680, max = 1080, value = 1050),
-          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):", min = 400, max = 800, value = 550)
+          # Create Sliders for customizing plot width and height
+          # Set max and min pixels for each to avoid plotting issues
+          sliderInput(inputId = "plot_width", label = "Plot Width (pixels):", 
+                      min = 680, max = 1080, value = 1050),
+          sliderInput(inputId = "plot_height", label = "Plot Height (pixels):", 
+                      min = 400, max = 800, value = 550)
         ),
         
         mainPanel(
@@ -180,7 +206,7 @@ ui <- fluidPage(
 server <- function(input, output){
   
   
-  # TAB 1: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
+  # TAB 2: MEAN VS. MEDIAN HOUSEHOLD INCOME (MARIA)
   # reactive filtering based on button input
   filtered_data <- reactive({
     # Filter for only both mean and median income types
@@ -269,7 +295,7 @@ server <- function(input, output){
     })
   
 
-  # TAB 2: EDUCATION (DESHAN)
+  # TAB 3: EDUCATION (DESHAN)
   output$education_level_lineplot <- renderPlotly({
       ggplotly(ggplot({if (input$education != "All Education Levels")
         dataframe_hinc |>
@@ -312,7 +338,7 @@ server <- function(input, output){
         tooltip = c("year", "percentage", "characteristic"))
   })
 
-  # TAB 3: Median Income by Degree (Rashha) 
+  # TAB 4: Median Income by Degree (Rashha) 
   reactive_data <- reactive({
     if (input$show_all_years && input$show_all_degrees) {
       # Show data for all years and all degrees (defined in degree choices)
@@ -338,11 +364,13 @@ server <- function(input, output){
   
   output$dynamic_plot <- renderUI({
       # Render the plot using the custom ranges set from UI
-      plotOutput("inc_plot", width = paste0(input$plot_width, "px"), height = paste0(input$plot_height, "px"))
+      plotOutput("inc_plot", width = paste0(input$plot_width, "px"), 
+                 height = paste0(input$plot_height, "px"))
   })
   
   output$inc_plot <- renderPlot({
-    ggplot(reactive_data(), aes(x = characteristic, y = median_income, fill = if (input$show_all_years) as.factor(year) else characteristic)) +
+    ggplot(reactive_data(), aes(x = characteristic, y = median_income, 
+                                fill = if (input$show_all_years) as.factor(year) else characteristic)) +
       geom_bar(stat = "identity", position = if (input$show_all_years) "dodge" else "stack") +
       labs(
         title = if (input$show_all_years) "Median Income of Householder by Educational Degree (2012–2023)" 
