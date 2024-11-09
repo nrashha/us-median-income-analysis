@@ -11,7 +11,7 @@ library(scales)
 # Import data
 load("data/income.RData")
 
-# Pull unique charactersitic values and years from the dataframe 
+# Pull unique characteristic values and years from the dataframe 
 degree_choices <- unique(dataframe_hinc$characteristic)
 year_choices <- sort(unique(dataframe_hinc$year))
 
@@ -225,5 +225,8 @@ server <- function(input, output) {
     lengthMenu = c(5, 9, 18, 50, 100)
   ))
 }
-# Run the application
+
+####################
+# call to shinyApp #
+####################
 shinyApp(ui = ui, server = server)
