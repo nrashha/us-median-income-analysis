@@ -62,7 +62,6 @@ options(scipen = 1, knitr.kable.NA = "")
 library(tidyverse)
 library(readxl)
 library(janitor)
-library(purrr)
 ```
 
 ```{r}
