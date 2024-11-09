@@ -61,13 +61,9 @@ options(scipen = 1, knitr.kable.NA = "")
 # Load packages
 library(tidyverse)
 library(readxl)
-library(robotstxt)
 library(janitor)
-library(rvest)
 library(purrr)
-
 ```
-
 
 ```{r}
 #| label: Wrangled-HINC-Data
