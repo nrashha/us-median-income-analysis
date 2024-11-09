@@ -242,8 +242,7 @@ server <- function(input, output){
       filter(income_type %in% c("mean_inc", "median_inc"))
     
     # Further filter based on user input (mean vs. median vs. both)
-    # Referenced:
-    # https://stackoverflow.com/questions/45816510/use-
+    # Referenced: https://stackoverflow.com/questions/45816510/use-
     # dplyr-conditional-filter-in-reactive-function-in-shiny
     if (input$display_option == "mean") {
       data |> filter(income_type == "mean_inc")
@@ -278,7 +277,6 @@ server <- function(input, output){
           input$display_option == "median" ~ "Median Household Income in the US"
         )
       ) +
-      # styling plot
       theme(
         plot.title = element_text(hjust = 0.5, size = 25, face = "bold"),
         axis.title.x = element_text(size = 20, face = "bold"),
