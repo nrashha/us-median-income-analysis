@@ -191,6 +191,8 @@ summary2 <- summary_stats |>
 #| warning: false
 
 ## Renaming and Reordering of Characteristic Variables by Rashha
+## Reference: https://ivelasq.github.io/2023-03-22_whats-new-in-the-
+## tidyverse/posts/dplyr-case-when-case-match-consecutive-id/
 
 dataframe_hinc <- dataframe_hinc |> 
   select(year, characteristic, median_income, total) |>
