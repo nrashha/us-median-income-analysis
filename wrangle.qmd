@@ -197,27 +197,26 @@ dataframe_hinc <- dataframe_hinc |>
   filter(!characteristic %in% c("All households", "All Households", 
                                 "....Total, 25 years and over", 
                                 "Bachelor's degree or more")) |>
-  mutate(characteristic = 
-           recode(characteristic,
-                  "Less than 9th grade" = "<9th Grade",
-                  "9th to 12th grade, no diploma" = "9-12th (No Diploma)",
-                  "High school graduate (includes equivalency)" = 
+  mutate(characteristic = case_match(characteristic,
+                  "Less than 9th grade" ~ "<9th Grade",
+                  "9th to 12th grade, no diploma" ~ "9-12th (No Diploma)",
+                  "High school graduate (includes equivalency)" ~ 
                   "High School Graduate",
-                  "Some college, no degree" = "Some College (No Degree)",
-                  "Associate degree" = "Associate Degree",
-                  "..Bachelor's degree" = "Bachelor's Degree",
-                  "..Master's degree" = "Master's Degree",
-                  "..Professional degree" = "Professional Degree",
-                  "..Doctorate degree" = "Doctorate Degree"),
+                  "Some college, no degree" ~ "Some College (No Degree)",
+                  "Associate degree" ~ "Associate Degree",
+                  "..Bachelor's degree" ~ "Bachelor's Degree",
+                  "..Master's degree" ~ "Master's Degree",
+                  "..Professional degree" ~ "Professional Degree",
+                  "..Doctorate degree" ~ "Doctorate Degree",
+                  .default = characteristic),
          characteristic = 
            factor(characteristic, 
                   levels = c("<9th Grade", "9-12th (No Diploma)",
                              "High School Graduate", "Some College (No Degree)",
                              "Associate Degree", "Bachelor's Degree", 
                              "Master's Degree", "Professional Degree", 
-                             "Doctorate Degree")
-                  )
-        ) |>
+                             "Doctorate Degree"))
+         ) |>
   # Deshan's contribution:
   group_by(year) |>
   summarise(
